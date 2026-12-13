@@ -1,6 +1,5 @@
 package mini;
 
-import haxe.Exception;
 import mini.types.ExceptionKind;
 
 class Exception extends haxe.Exception {

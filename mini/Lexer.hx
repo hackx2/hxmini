@@ -197,6 +197,3 @@ class Lexer {
 		return tokens;
 	}
 }
-
-// backwards compatibility
-@:deprecated typedef LToken = Token;

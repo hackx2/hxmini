@@ -247,17 +247,6 @@ class Ini {
 	}
 
 	/**
-	 * Converts a string into useable .ini data.
-	 * This method is deprecated please use `mini.Parser.parse()` instead.
-	 * @param data Data from an .ini file.
-	 * @return Ini
-	 */
-	@:deprecated("This method is deprecated please use `mini.Parser.parse(v1)` instead,.")
-	@:from public static function fromString(data:String):Ini {
-		return Parser.parse(data);
-	}
-
-	/**
 	 * Convert's this into a readable string.
 	 * @return StringBuf
 	 */
@@ -302,6 +291,3 @@ class Ini {
 		return nodeType == Document || nodeType == Section;
 	}
 }
-
-@:deprecated("Use mini.NodeType instead")
-typedef IniType = NodeType;
