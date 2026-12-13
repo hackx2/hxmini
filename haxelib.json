@@ -1,11 +1,11 @@
 {
   "name": "mini",
   "url": "https://github.com/hackx2/hxmini",
-  "license": "MIT",
-  "tags": ["matter","ini", "parser", "haxe", "configuration"],
-  "description": "mini (matter.ini) is a powerful configuration file(.ini, .cfg) parser for haxe",
-  "version": "1.1.1",
-  "releasenote": "Fixed broken 1.1.0 update",
+  "license": "LGPL",
+  "tags": ["ini", "parser", "haxe", "configuration", "config", "tools"],
+  "description": ".ini parser for haxe",
+  "version": "2.0.0",
+  "releasenote": "Complete overhaul",
   "contributors": ["hackx2"],
   "dependencies": { }
 }
