@@ -1,7 +1,5 @@
 package mini;
 
-import mini.types.ExceptionKind;
-
 class Exception extends haxe.Exception {
 	public var line:Int;
 	public var kind:ExceptionKind;
@@ -21,4 +19,11 @@ class Exception extends haxe.Exception {
 			case ECustom(e): '$e';
 		}
 	}
+}
+
+enum ExceptionKind {
+	EMalformedSection(key:String);
+	EUnknownLine;
+	EUnterminatedMultilineValue(key:String);
+	ECustom(error:String);
 }

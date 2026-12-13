@@ -1,7 +1,10 @@
 package mini;
 
+import mini.types.CommentVariant;
+
 using StringTools;
 
+// todo: token class + token type enum abstract, INSTEAD OF individual token enums
 enum Token {
 	SectionStart;
 	SectionEnd;
@@ -14,186 +17,292 @@ enum Token {
 	Eof;
 }
 
+enum abstract LexerFlags(Int) to Int from Int { // i love numbers <3
+	var NONE = 0x00;
+	/** complains about everything ^w^ **/
+	var STRICT = 1 << 0;
+	var INLINE_COMMENTS = 1 << 1;
+	var MULTILINE_STRINGS = 1 << 2;
+
+	//todo: more flags n' stuff... give ppl more control over this ^w^
+
+	public static final ALL:LexerFlags = STRICT | INLINE_COMMENTS | MULTILINE_STRINGS; // make a macro do all dis
+
+	public function contains(val:LexerFlags) {
+		return (this & val) != 0;
+	}
+}
+
 @:nullSafety(Strict)
 class Lexer {
-	public var data:String;
-	public var pos:Int = 0;
-	public var line:Int = 1;
+	/** config **/
+	public var flags:LexerFlags;
+	var __data:String;
 
-	public function new(data:String): Void this.data = data;
-	
+	public function new(__data:String, flags:LexerFlags = NONE) {
+		this.__data = __data;
+		this.flags = flags;
+	}
+
+	var tokens:Array<Token> = [];
+	var pos:Int = 0;
+	var line:Int = 1;
+	var pointer:Int = 0;
+
 	public function nextToken():Token {
-		while (true) {
-			final code:Int = next();
-
-			if (code == -1) {
-				return Eof;
+		while (pointer >= tokens.length) {
+			if (tokens.length > 0) {
+				tokens.resize(0);
+				pointer = 0;
 			}
 
-			if (isSpace(code)) {
-				continue;
-			}
-
-			if (isNewline(code)) {
-				line++;
-				inRawValue = false;
-				return Newline;
-			}
-
-			if (isCommentPrefix(code)) {
-				return readComment();
-			}
-
-			if (code == '"'.code || code == "'".code) {
-				return readString(code);
-			}
-
-			switch code {
-				case '['.code: inSectionHeader = true; return SectionStart;
-				case ']'.code: inSectionHeader = false; return SectionEnd;
-				case '='.code: inRawValue = true; return Equals;
-				case '\r'.code: return Newline;
-			}
-
-			if (inRawValue) {
-				return readRawValue(code);
-			}
-
-			// identifiers -w-
-			if (isIdentChar(code)) {
-				return inSectionHeader ? readSectionName(code) : readIdentifier(code);
-			}
-
-			// anything and everything else is invalid so throw
-			throw new Exception(ECustom('Unexpected character $code \'${String.fromCharCode(code)}\' at line ${line}'));
+			if (pos >= __data.length) return Eof;
+			doLine();
 		}
+		return tokens[pointer++];
 	}
 
-	// todo: states???
-	// maybe not...
+	function doLine() {
+		skipSpaces();
 
-	function readIdentifier(first:Int):Token {
-		final start:Int = pos - 1;
-		while (isIdentChar(peek())) {
+		if (isEol()) {
+			consumeEol();
+			return;
+		}
+
+		final c:Int = peek();
+
+		if (isCommentPrefix(c)) {
 			next();
+			tokens.push(Comment(advanceToEol().trim()));
+			consumeEol();
+			return;
 		}
-		return Identifier(data.substr(start, pos - start));
+
+		if (c == '['.code && doSectionHeader()) {
+			return;
+		}
+
+		doKeyValue();
 	}
 
-	function readComment():Token {
+	function doSectionHeader():Bool {
 		final start:Int = pos;
-		while (!isNewline(peek()) && peek() != -1) {
-			next();
-		}
-		return Comment(data.substr(start, pos - start).trim());
-	}
+		final close:Int = __data.indexOf("]", start + 1);
 
-	var inRawValue:Bool = false;
-	
-	function readRawValue(first:Int):Token {
-		final start:Int = pos - 1;
+		final isStrict = flags.contains(STRICT);
 
-		while (true) {
-			final c:Int = peek();
-			if (c == -1 || isNewline(c))
-				break;
-			next();
+		if (close == -1 || close >= findEol(start)) {
+			if (isStrict) throw new Exception(ECustom('Unclosed section header at line $line'));
+			return false;
 		}
 
-		return Identifier(data.substr(start, pos - start).trim());
-	}
+		final name:String = __data.substring(start + 1, close).trim();
+		if (name.length == 0) {
+			if (isStrict) throw new Exception(ECustom('Empty section name at line $line'));
+			return false;
+		}
 
-	var inSectionHeader:Bool = false;
+		pos = close + 1;
+		tokens.push(SectionStart);
+		tokens.push(SectionName(name));
+		tokens.push(SectionEnd);
 
-	function readSectionName(first:Int):Token {
-		final start:Int = pos - 1;
-
-		while (true) {
-			final c:Int = peek();
-			if (c == -1 || c == ']'.code || isNewline(c)) {
-				break;
+		skipSpaces();
+		if (!isEol()) {
+			if (isCommentPrefix(peek())) {
+				next();
+				tokens.push(Comment(advanceToEol().trim()));
+			} else if (isStrict) {
+				throw new Exception(ECustom('Unexpected text after section header at line $line'));
+			} else {
+				advanceToEol();
 			}
-			next();
 		}
-
-		return SectionName(data.substr(start, pos - start).trim());
+		consumeEol();
+		return true;
 	}
 
-	function readString(quote:Int):Token {
+	function doKeyValue():Void {
+		final start:Int = pos;
+		final eq:Int = __data.indexOf("=", start);
+
+		final isStrict = flags.contains(STRICT);
+
+		if (eq == -1 || eq >= findEol(start)) {
+			if (isStrict) throw new Exception(ECustom('Expected \'=\' at line $line'));
+			advanceToEol();
+			consumeEol();
+			return;
+		}
+
+		final key:String = __data.substring(start, eq).rtrim();
+		if (key.length == 0) {
+			if (isStrict) throw new Exception(ECustom('Missing key at line $line'));
+			advanceToEol();
+			consumeEol();
+			return;
+		}
+
+		tokens.push(Identifier(key));
+		tokens.push(Equals);
+
+		pos = eq + 1;
+		doValue();
+		consumeEol();
+	}
+
+	function doValue():Void {
+		skipSpaces();
+
+		final valueStart:Int = pos;
+		final valueLine:Int = line;
+		final c:Int = peek();
+
+		final isStrict = flags.contains(STRICT);
+
+		if (c == '"'.code || c == "'".code) {
+			next();
+			final s:Null<String> = readString(c);
+
+			if (s != null) {
+				skipSpaces();
+				if (isEol()) {
+					tokens.push(StringLit(s));
+					return;
+				}
+				if (isCommentPrefix(peek())) {
+					tokens.push(StringLit(s));
+					next();
+					tokens.push(Comment(advanceToEol().trim()));
+					return;
+				}
+				if (isStrict) throw new Exception(ECustom('Unexpected text after quoted value at line $line'));
+			} else if (isStrict) {
+				throw new Exception(ECustom('unclosed string starting at line $valueLine'));
+			}
+
+			pos = valueStart;
+			line = valueLine;
+		}
+
+		final raw:String = advanceToEol();
+
+		if ((flags & LexerFlags.INLINE_COMMENTS) != 0) {
+			//trace(["e", raw]);
+			final split:Int = findInlineComment(raw);
+			if (split != -1) {
+				tokens.push(Identifier(raw.substring(0, split).rtrim()));
+				tokens.push(Comment(raw.substring(split + 1).trim()));
+				return;
+			}
+		}
+
+		tokens.push(Identifier(raw.trim()));
+	}
+
+	/** index of comment prefix within the given str **/
+	function findInlineComment(s:String):Int {
+		for (i in 1...s.length) {
+			final ch:Int = s.fastCodeAt(i);
+			if (isCommentPrefix(ch)) {
+				final prev:Int = s.fastCodeAt(i - 1);
+				if (prev == " ".code || prev == "\t".code) return i;
+			}
+		}
+		return -1;
+	}
+
+	function readString(quote:Int):Null<String> {
 		final buf:StringBuf = new StringBuf();
-		final isTriple:Bool = peek() != -1 && peek() == quote && pos + 1 < data.length && data.fastCodeAt(pos + 1) == quote;
 
-		if (isTriple) {
-			pos += 2; // skip extra quotes
-		}
+		final isMultiline:Bool = flags.contains(MULTILINE_STRINGS) && peek() == quote && peek(1) == quote;
+
+		// multiline... skip the next 2 quotes
+		if (isMultiline) pos += 2;
 
 		while (true) {
-			if (pos >= data.length) {
-				throw new Exception(ECustom('Unexpected end of input: unclosed ${isTriple ? "triple-quoted" : "single-quoted"} string starting at line ${line}')); //bwah
-			}
+			if (pos >= __data.length)
+				return null;
 
 			final code:Int = next();
 
-			// End of triple-quoted string
-			if (isTriple && code == quote && peek() != -1 && peek() == quote && pos + 1 < data.length && data.fastCodeAt(pos + 1) == quote) {
+			if (isMultiline && code == quote && peek() == quote && peek(1) == quote) {
 				pos += 2;
 				break;
 			}
 
-			// End of single-quoted string
-			if (!isTriple && code == quote) {
-				break;
-			}
+			if (!isMultiline && code == quote) break;
 
-			// Escaped character
-			if (code == "\\".code && pos < data.length) {
+			if (code == "\\".code && pos < __data.length) {
 				final nextCode:Int = next();
 				switch nextCode {
 					case '"'.code | "'".code | "\\".code: buf.addChar(nextCode);
 					case 'n'.code: buf.addChar("\n".code);
-					case 'r'.code: buf.addChar('\r'.code);
-					case 't'.code: buf.addChar('\t'.code);
-					default: buf.addChar(nextCode);
+					case 'r'.code: buf.addChar("\r".code);
+					case 't'.code: buf.addChar("\t".code);
+					default:
+						buf.addChar("\\".code);
+						buf.addChar(nextCode);
+						if (nextCode == "\n".code) line++;
 				}
 				continue;
 			}
 
-			if (isNewline(code)) {
-				line++;
-			}
+			if (code == "\n".code) line++;
 
 			buf.addChar(code);
 		}
 
-		return StringLit(buf.toString());
+		return buf.toString();
 	}
 
 
-	// Helper function to skip escaped newlines
-	inline function skipEscapedNewline():Void {
-		next(); // skip the \n or \r
-		if (peek() == "\n".code) next(); // skip \r\n
-		line++; // meow
+	inline function peek(?offset:Int = 0):Int {
+		final pos = pos + (offset??0);
+		return pos < __data.length ? __data.fastCodeAt(pos) : -1;
 	}
-	
-	inline function peek():Int return pos < data.length ? data.fastCodeAt(pos) : -1;
-	inline function next():Int return pos < data.length ? data.fastCodeAt(pos++) : -1;
+	inline function next():Int return pos < __data.length ? __data.fastCodeAt(pos++) : -1;
 
 	inline function isSpace(c:Int):Bool return c == " ".code || c == "\t".code;
-	inline function isNewline(c:Int):Bool return c == "\n".code;
 	inline function isCommentPrefix(c:Int):Bool return c == ';'.code || c == "#".code;
-	inline function isIdentChar(c:Int):Bool return (c >= 'a'.code && c <= 'z'.code) || (c >= 'A'.code && c <= 'Z'.code) || (c >= '0'.code && c <= '9'.code) || c == '_'.code || c == '-'.code || c == '.'.code || c=='$'.code;
+	inline function skipSpaces() while (isSpace(peek())) pos++;
+	inline function isEol():Bool {
+		final c = peek();
+		return c == -1 || c == "\n".code || (c == "\r".code && peek(1) == "\n".code);
+	}
 
-	// ---
+	function findEol(from:Int):Int {
+		var i:Int = from;
+		while (i < __data.length && __data.fastCodeAt(i) != "\n".code) i++;
+		return i;
+	}
 
-	public static function tokenize(data:String):Array<Token> {
-		final lexer:Lexer = new Lexer(data);
-		final tokens:Array<Token> = new Array<Token>();
-		while (true) {
-			final token:Token = lexer.nextToken();
-			tokens.push(token);
-			if (token == Eof) break;
+	function advanceToEol():String {
+		final start:Int = pos;
+		while (!isEol()) pos++;
+		return __data.substring(start, pos);
+	}
+
+	function consumeEol():Void {
+		if (peek() == "\r".code && peek(1) == "\n".code) pos++;
+		if (peek() == "\n".code) {
+			pos++;
+			line++;
+			tokens.push(Newline);
 		}
+	}
+
+	/** tokenize it!!!! **/
+	public static function tokenize(__data:String, ?flags:LexerFlags):Array<Token> {
+		final lexer:Lexer = new Lexer(__data, flags);
+		final tokens:Array<Token> = new Array<Token>();
+
+		var token;
+		while ((token = lexer.nextToken()) != Eof) {
+			tokens.push(token);
+		}
+
 		return tokens;
 	}
 }

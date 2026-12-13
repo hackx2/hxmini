@@ -1,10 +1,11 @@
 package tests;
 
+import mini.Lexer;
 import haxe.Resource;
 
 final class Long extends Test {
 	@:noCompletion override function test():Null<Bool> {
-		final ini = Parser.parse(Resource.getString("testing_long_ini"));
+		final ini = Parser.parse(Lexer.tokenize(Resource.getString("testing_long_ini"), LexerFlags.ALL));
 		for (section in ini.elements()) {
 			switch(section.nodeType){
 				case Comment(_):
