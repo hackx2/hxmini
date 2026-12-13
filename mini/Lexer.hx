@@ -44,15 +44,15 @@ class Lexer {
 				return readComment();
 			}
 
-			if (code == Unicode.DOUBLE_QUOTE || code == Unicode.SINGLE_QUOTE) {
+			if (code == '"'.code || code == "'".code) {
 				return readString(code);
 			}
 
 			switch code {
-				case Unicode.LBRACKET: inSectionHeader = true; return SectionStart;
-				case Unicode.RBRACKET: inSectionHeader = false; return SectionEnd;
-				case Unicode.EQ: inRawValue = true; return Equals;
-				case Unicode.CR: return Newline;
+				case '['.code: inSectionHeader = true; return SectionStart;
+				case ']'.code: inSectionHeader = false; return SectionEnd;
+				case '='.code: inRawValue = true; return Equals;
+				case '\r'.code: return Newline;
 			}
 
 			if (inRawValue) {
@@ -110,7 +110,7 @@ class Lexer {
 
 		while (true) {
 			final c:Int = peek();
-			if (c == -1 || c == Unicode.RBRACKET || isNewline(c)) {
+			if (c == -1 || c == ']'.code || isNewline(c)) {
 				break;
 			}
 			next();
@@ -146,15 +146,13 @@ class Lexer {
 			}
 
 			// Escaped character
-			if (code == Unicode.BACK_SLASH /* '\' */ && pos < data.length) {
+			if (code == "\\".code && pos < data.length) {
 				final nextCode:Int = next();
 				switch nextCode {
-					case Unicode.DOUBLE_QUOTE: buf.addChar(Unicode.DOUBLE_QUOTE); // "
-					case Unicode.SINGLE_QUOTE: buf.addChar(Unicode.SINGLE_QUOTE); // '
-					case Unicode.BACK_SLASH: buf.addChar(Unicode.BACK_SLASH); // \
-					case 'n'.code: buf.addChar(Unicode.NEW_LINE); // \n
-					case 'r'.code: buf.addChar(Unicode.CR); // \r
-					case 't'.code: buf.addChar(Unicode.TAB); // \t
+					case '"'.code | "'".code | "\\".code: buf.addChar(nextCode);
+					case 'n'.code: buf.addChar("\n".code);
+					case 'r'.code: buf.addChar('\r'.code);
+					case 't'.code: buf.addChar('\t'.code);
 					default: buf.addChar(nextCode);
 				}
 				continue;
@@ -174,16 +172,16 @@ class Lexer {
 	// Helper function to skip escaped newlines
 	inline function skipEscapedNewline():Void {
 		next(); // skip the \n or \r
-		if (peek() == Unicode.NEW_LINE) next(); // skip \r\n
+		if (peek() == "\n".code) next(); // skip \r\n
 		line++; // meow
 	}
 	
 	inline function peek():Int return pos < data.length ? data.fastCodeAt(pos) : -1;
 	inline function next():Int return pos < data.length ? data.fastCodeAt(pos++) : -1;
 
-	inline function isSpace(c:Int):Bool return c == Unicode.SPACE || c == Unicode.TAB;
-	inline function isNewline(c:Int):Bool return c == Unicode.NEW_LINE;
-	inline function isCommentPrefix(c:Int):Bool return c == Unicode.SEMI || c == Unicode.HASH;
+	inline function isSpace(c:Int):Bool return c == " ".code || c == "\t".code;
+	inline function isNewline(c:Int):Bool return c == "\n".code;
+	inline function isCommentPrefix(c:Int):Bool return c == ';'.code || c == "#".code;
 	inline function isIdentChar(c:Int):Bool return (c >= 'a'.code && c <= 'z'.code) || (c >= 'A'.code && c <= 'Z'.code) || (c >= '0'.code && c <= '9'.code) || c == '_'.code || c == '-'.code || c == '.'.code || c=='$'.code;
 
 	// ---

@@ -57,7 +57,7 @@ final class Utils {
 		// Check whether it contains any special characters
 		for (i in 0...b.length) {
 			final code:Int = b.charCodeAt(i);
-			if (code == Unicode.NEW_LINE || code == Unicode.SPACE || code == Unicode.DOUBLE_QUOTE || code == Unicode.SINGLE_QUOTE) {
+			if (code == '\n'.code || code == ' '.code || code == '"'.code || code == "'".code) {
 				needsQuotes = true;
 				break;
 			}
