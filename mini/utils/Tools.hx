@@ -1,4 +1,4 @@
-package mini;
+package mini.utils;
 
 using StringTools;
 
@@ -7,7 +7,7 @@ using StringTools;
  * 
  * This class contains all methods / variables utilized by matter.ini
  */
-final class Utils {
+final class Tools {
 	/**
 	 * Wraps multiline strings.
 	 * @param b given string

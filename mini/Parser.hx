@@ -3,6 +3,7 @@ package mini;
 import mini.Lexer.LexerFlags;
 import haxe.extern.EitherType;
 import mini.Lexer.Token;
+import mini.utils.Exception;
 import mini.types.CommentVariant;
 
 using StringTools;
@@ -22,9 +23,9 @@ class Parser {
             switch peek() {
                 case SectionStart: doc.addChild(parseSection());
                 case Identifier(_): doc.addChild(parseKeyValue());
-                case Comment(c):
+                case Comment(c, variant):
                     next();
-                    doc.addChild(new Ini(Comment(c, getCommentVariant(c))));
+                    doc.addChild(new Ini(Comment(c, variant)));
                 case Newline: next();
                 case Eof: break;
                 default: throw new Exception(ECustom("Unexpected token at line " + line + ": " + Std.string(peek())));
@@ -54,9 +55,9 @@ class Parser {
         while (true) {
             switch peek() {
                 case Identifier(_): section.addChild(parseKeyValue());
-                case Comment(c):
+                case Comment(c, variant):
                     next();
-                    section.addChild(new Ini(Comment(c, getCommentVariant(c))));
+                    section.addChild(new Ini(Comment(c, variant)));
                 case Newline: next();
                 case SectionStart, Eof: return section;
                 default: throw new Exception(ECustom('Unexpected token inside section $sectionName at line $line: ${Std.string(peek())}'));
@@ -91,17 +92,22 @@ class Parser {
         return keyNode;
     }
 
-	inline function getCommentVariant(c:String):CommentVariant return c.startsWith(";") ? CommentVariant.SEMICOLON : CommentVariant.HASHTAG;
-
 	// ---
 
-	inline function peek():Token return pos < tokens.length ? tokens[pos] : Eof; // -w-
+	inline function peek(?offset:Int = 0):Token { // -w-
+        offset ??= 0;
+
+        final position:Int = pos - offset;
+		return position < tokens.length ? tokens[position] : Eof;
+	}
+
     inline function next():Token {
         if (pos >= tokens.length) throw new Exception(ECustom("Unexpected end of input at line " + line));
         final token:Token = tokens[pos++];
         if (token == Newline) line++;
         return token;
     }
+
 	inline function expect(expected:Token):Void {
 		final token:Token = next();
 		if (!Type.enumEq(token, expected)) { // mrrp~

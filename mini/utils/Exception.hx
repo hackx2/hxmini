@@ -1,4 +1,4 @@
-package mini;
+package mini.utils;
 
 class Exception extends haxe.Exception {
 	public var line:Int;

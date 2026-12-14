@@ -1,6 +1,7 @@
 package mini;
 
 import mini.types.CommentVariant;
+import mini.utils.Exception;
 
 using StringTools;
 
@@ -13,7 +14,7 @@ enum Token {
 	SectionName(name:String);
 	Equals;
 	Newline;
-	Comment(comment:String);
+	Comment(comment:String, variant:CommentVariant);
 	Eof;
 }
 
@@ -22,20 +23,47 @@ enum abstract LexerFlags(Int) to Int from Int { // i love numbers <3
 
 	/** complains about everything ^w^ **/
 	var STRICT = 1 << 0;
+	/** 
+	 * Allow multiline strings. 
+	 * 
+	 * e.g.:
+	 * ```ini
+	 * val = """
+	 * string here!!
+	 * """ 
+	 * ```
+	 */
 	var MULTILINE_STRINGS = 1 << 1;
 	var INLINE_COMMENTS = 1 << 2;
 	var SEMICOLON_COMMENTS = 1 << 3;
 	var HASHTAG_COMMENTS = 1 << 4;
-	/** e.g. var: val **/
-	var COLON_VAR_SEPARATOR = 1 << 5;
-	var RAW_STRINGS = 1 << 6;
+
+	/** 
+	 * Allow colon delimiters (like Python)
+	 * 
+	 * e.g.:
+	 * ```ini
+	 * val: "waves"
+	 * ```
+	 */
+	var COLON_DELIMITERS = 1 << 5;
+
+	/** 
+	 * Stores values as written (doesn't escape anything). 
+	 * 
+	 * e.g.:
+	 * ```ini
+	 * val = "C:\new\tab\or\something"
+	 * ```
+	 */
+	var RAW_VALUES = 1 << 6;
 	
 
 	//todo: more flags n' stuff... give ppl more control over this ^w^
 
 	public static final DEFAULT:LexerFlags = STRICT | MULTILINE_STRINGS | SEMICOLON_COMMENTS | HASHTAG_COMMENTS | INLINE_COMMENTS; // make a macro do all dis
-
-	public function contains(val:LexerFlags) {
+	
+	public inline function contains(val:LexerFlags) {
 		return (this & val) == val;
 	}
 }
@@ -80,8 +108,7 @@ class Lexer {
 		final c:Int = peek();
 
 		if (isCommentPrefix(c)) {
-			next();
-			tokens.push(Comment(advanceToEol().trim()));
+			tokens.push(readComment());
 			consumeEol();
 			return;
 		}
@@ -91,6 +118,11 @@ class Lexer {
 		}
 
 		doKeyValue();
+	}
+
+	function readComment() {
+		final variant = next() == '#'.code ? HASHTAG : SEMICOLON;
+		return Comment(advanceToEol().trim(), variant);
 	}
 
 	function doSectionHeader():Bool {
@@ -118,8 +150,7 @@ class Lexer {
 		skipSpaces();
 		if (!isEol()) {
 			if (isCommentPrefix(peek())) {
-				next();
-				tokens.push(Comment(advanceToEol().trim()));
+				tokens.push(readComment());
 			} else if (isStrict) {
 				throw new Exception(ECustom('Unexpected text after section header at line $line'));
 			} else {
@@ -132,7 +163,7 @@ class Lexer {
 
 	function doKeyValue():Void {
 		final start:Int = pos;
-		final separatorCharacter = flags.contains(COLON_VAR_SEPARATOR) ? ':' : '='; // todo: let u customize this :3
+		final separatorCharacter = flags.contains(COLON_DELIMITERS) ? ':' : '='; // todo: let u customize this :3
 		final eq:Int = __data.indexOf(separatorCharacter, start);
 
 		final isStrict = flags.contains(STRICT);
@@ -181,8 +212,7 @@ class Lexer {
 				}
 				if (isCommentPrefix(peek())) {
 					tokens.push(StringLit(s));
-					next();
-					tokens.push(Comment(advanceToEol().trim()));
+					tokens.push(readComment());
 					return;
 				}
 				if (isStrict) throw new Exception(ECustom('Unexpected text after quoted value at line $line'));
@@ -200,7 +230,9 @@ class Lexer {
 			final split:Int = findInlineComment(raw);
 			if (split != -1) {
 				tokens.push(Identifier(raw.substring(0, split).rtrim()));
-				tokens.push(Comment(raw.substring(split + 1).trim()));
+				// back to the comment prefix
+				pos = valueStart-split;
+				tokens.push(readComment());
 				return;
 			}
 		}
@@ -224,7 +256,7 @@ class Lexer {
 		final buf:StringBuf = new StringBuf();
 
 		final isMultiline:Bool = flags.contains(MULTILINE_STRINGS) && peek() == quote && peek(1) == quote;
-		final isRawString:Bool = flags.contains(RAW_STRINGS) || quote == "'".code;
+		final isRawString:Bool = flags.contains(RAW_VALUES) || quote == "'".code;
 
 		// multiline... skip the next 2 quotes
 		if (isMultiline) pos += 2;

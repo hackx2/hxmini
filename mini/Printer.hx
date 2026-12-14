@@ -1,5 +1,6 @@
 package mini;
 
+import mini.utils.Tools;
 using StringTools;
 
 @:nullSafety(Strict)
@@ -35,7 +36,7 @@ class Printer {
 						switch kv.nodeType {
 							case KeyValue:
 								stringBuffer.add(kv.nodeName + "=");
-								@:nullSafety(Off) stringBuffer.add(Utils.wrapMultiline(kv.nodeValue ?? ''));
+								@:nullSafety(Off) stringBuffer.add(Tools.wrapMultiline(kv.nodeValue ?? ''));
 								stringBuffer.add("\n");
 							case Comment(t):
 								stringBuffer.add('$t ' + kv.nodeValue);
@@ -49,7 +50,7 @@ class Printer {
 					stringBuffer.add("\n");
 				case KeyValue:
 					stringBuffer.add(c.nodeName + "=");
-					@:nullSafety(Off) stringBuffer.add(Utils.wrapMultiline((c.nodeValue ?? '')));
+					@:nullSafety(Off) stringBuffer.add(Tools.wrapMultiline((c.nodeValue ?? '')));
 					stringBuffer.add("\n");
 				case DangerousInner(dangerous):
 					stringBuffer.add(dangerous);

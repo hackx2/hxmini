@@ -1,5 +1,6 @@
 package mini;
 
+import mini.utils.Exception;
 import mini.Ini;
 import mini.types.NodeType;
 
