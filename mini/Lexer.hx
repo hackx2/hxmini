@@ -19,17 +19,24 @@ enum Token {
 
 enum abstract LexerFlags(Int) to Int from Int { // i love numbers <3
 	var NONE = 0x00;
+
 	/** complains about everything ^w^ **/
 	var STRICT = 1 << 0;
-	var INLINE_COMMENTS = 1 << 1;
-	var MULTILINE_STRINGS = 1 << 2;
+	var MULTILINE_STRINGS = 1 << 1;
+	var INLINE_COMMENTS = 1 << 2;
+	var SEMICOLON_COMMENTS = 1 << 3;
+	var HASHTAG_COMMENTS = 1 << 4;
+	/** e.g. var: val **/
+	var COLON_VAR_SEPARATOR = 1 << 5;
+	var RAW_STRINGS = 1 << 6;
+	
 
 	//todo: more flags n' stuff... give ppl more control over this ^w^
 
-	public static final ALL:LexerFlags = STRICT | INLINE_COMMENTS | MULTILINE_STRINGS; // make a macro do all dis
+	public static final DEFAULT:LexerFlags = STRICT | MULTILINE_STRINGS | SEMICOLON_COMMENTS | HASHTAG_COMMENTS | INLINE_COMMENTS; // make a macro do all dis
 
 	public function contains(val:LexerFlags) {
-		return (this & val) != 0;
+		return (this & val) == val;
 	}
 }
 
@@ -125,12 +132,13 @@ class Lexer {
 
 	function doKeyValue():Void {
 		final start:Int = pos;
-		final eq:Int = __data.indexOf("=", start);
+		final separatorCharacter = flags.contains(COLON_VAR_SEPARATOR) ? ':' : '='; // todo: let u customize this :3
+		final eq:Int = __data.indexOf(separatorCharacter, start);
 
 		final isStrict = flags.contains(STRICT);
 
 		if (eq == -1 || eq >= findEol(start)) {
-			if (isStrict) throw new Exception(ECustom('Expected \'=\' at line $line'));
+			if (isStrict) throw new Exception(ECustom('Expected \'${separatorCharacter}\' at line $line'));
 			advanceToEol();
 			consumeEol();
 			return;
@@ -188,8 +196,7 @@ class Lexer {
 
 		final raw:String = advanceToEol();
 
-		if ((flags & LexerFlags.INLINE_COMMENTS) != 0) {
-			//trace(["e", raw]);
+		if (flags.contains(INLINE_COMMENTS)) {
 			final split:Int = findInlineComment(raw);
 			if (split != -1) {
 				tokens.push(Identifier(raw.substring(0, split).rtrim()));
@@ -217,6 +224,7 @@ class Lexer {
 		final buf:StringBuf = new StringBuf();
 
 		final isMultiline:Bool = flags.contains(MULTILINE_STRINGS) && peek() == quote && peek(1) == quote;
+		final isRawString:Bool = flags.contains(RAW_STRINGS) || quote == "'".code;
 
 		// multiline... skip the next 2 quotes
 		if (isMultiline) pos += 2;
@@ -234,7 +242,7 @@ class Lexer {
 
 			if (!isMultiline && code == quote) break;
 
-			if (code == "\\".code && pos < __data.length) {
+			if (!isRawString && code == "\\".code && pos < __data.length) {
 				final nextCode:Int = next();
 				switch nextCode {
 					case '"'.code | "'".code | "\\".code: buf.addChar(nextCode);
@@ -265,7 +273,7 @@ class Lexer {
 	inline function next():Int return pos < __data.length ? __data.fastCodeAt(pos++) : -1;
 
 	inline function isSpace(c:Int):Bool return c == " ".code || c == "\t".code;
-	inline function isCommentPrefix(c:Int):Bool return c == ';'.code || c == "#".code;
+	inline function isCommentPrefix(c:Int):Bool return (flags.contains(SEMICOLON_COMMENTS) && c == ';'.code) || (flags.contains(HASHTAG_COMMENTS) && c == "#".code);
 	inline function skipSpaces() while (isSpace(peek())) pos++;
 	inline function isEol():Bool {
 		final c = peek();
