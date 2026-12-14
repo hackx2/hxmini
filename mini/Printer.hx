@@ -5,7 +5,7 @@ using StringTools;
 
 @:nullSafety(Strict)
 class Printer {
-	@:noUsing static public function print(doc:Ini):String {
+/*	@:noUsing static public function print(doc:Ini):String {
 		//
 		final stringBuffer:StringBuf = new StringBuf();
 
@@ -43,4 +43,4 @@ class Printer {
 
 		return stringBuffer.toString();
 	}
-}
+*/}

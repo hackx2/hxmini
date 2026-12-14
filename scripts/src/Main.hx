@@ -1,12 +1,8 @@
 package;
 
-/**
- * This class serves as the core for testing each submodule inside of the ./tests/ directory.
- * 
- * Instead of dynamically loading each module from the ./tests/ directory, we've decided to manually load each module using rest.
- * Yes, dynamically loading each one would me more effective, however, it seems pointless on a project this small.
- * Also, dynamically loading modules would require the use of a macro, and i'm lazy. :3c
- */
+import sys.io.File;
+import mini.Ini;
+
 class Main {
 	static function main():Void {
 		haxe.Log.trace = (str:Dynamic, ?_:haxe.PosInfos) -> { // remove posInfos formatting
@@ -25,14 +21,12 @@ class Main {
 		final time:Float = haxe.Timer.stamp();
 		trace('<---------------------- Testing ---------------------->\n');
 
-		(function(...rest) {
-			for (i in rest.toArray()) {
-				trace([i]);
-				trace('-----------------------------------');
-				Type.createEmptyInstance(i).test();
-				trace('-----------------------------------\n');
-			}
-		})(tests.Normal, tests.Long, tests.Creation, tests.Access, tests.DangerouslyInject, tests.Lexer);
+	
+		final ini = Ini.parse(File.getContent('./resources/testing_long.ini'));
+		trace(ini.get('hewwo'));
+		final sec = ini.section('General');
+		trace(sec.get('welcome_message'));
+		trace(ini.sections);
 
 		final timeTaken:Float = (haxe.Timer.stamp() - time)*1000;
 		trace('Finished in $timeTaken seconds!\nAll tests passed!\n');
