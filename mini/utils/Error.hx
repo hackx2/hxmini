@@ -1,6 +1,8 @@
 package mini.utils;
 
-class Exception extends haxe.Exception {
+import haxe.Exception;
+
+class Error extends Exception {
 	public var line:Int;
 	public var kind:ExceptionKind;
 

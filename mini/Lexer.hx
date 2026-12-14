@@ -1,7 +1,7 @@
 package mini;
 
 import mini.types.CommentVariant;
-import mini.utils.Exception;
+import mini.utils.Error;
 
 using StringTools;
 
@@ -132,13 +132,13 @@ class Lexer {
 		final isStrict = flags.contains(STRICT);
 
 		if (close == -1 || close >= findEol(start)) {
-			if (isStrict) throw new Exception(ECustom('Unclosed section header at line $line'));
+			if (isStrict) throw new Error(ECustom('Unclosed section header at line $line'));
 			return false;
 		}
 
 		final name:String = __data.substring(start + 1, close).trim();
 		if (name.length == 0) {
-			if (isStrict) throw new Exception(ECustom('Empty section name at line $line'));
+			if (isStrict) throw new Error(ECustom('Empty section name at line $line'));
 			return false;
 		}
 
@@ -152,7 +152,7 @@ class Lexer {
 			if (isCommentPrefix(peek())) {
 				tokens.push(readComment());
 			} else if (isStrict) {
-				throw new Exception(ECustom('Unexpected text after section header at line $line'));
+				throw new Error(ECustom('Unexpected text after section header at line $line'));
 			} else {
 				advanceToEol();
 			}
@@ -169,7 +169,7 @@ class Lexer {
 		final isStrict = flags.contains(STRICT);
 
 		if (eq == -1 || eq >= findEol(start)) {
-			if (isStrict) throw new Exception(ECustom('Expected \'${separatorCharacter}\' at line $line'));
+			if (isStrict) throw new Error(ECustom('Expected \'${separatorCharacter}\' at line $line'));
 			advanceToEol();
 			consumeEol();
 			return;
@@ -177,7 +177,7 @@ class Lexer {
 
 		final key:String = __data.substring(start, eq).rtrim();
 		if (key.length == 0) {
-			if (isStrict) throw new Exception(ECustom('Missing key at line $line'));
+			if (isStrict) throw new Error(ECustom('Missing key at line $line'));
 			advanceToEol();
 			consumeEol();
 			return;
@@ -215,9 +215,9 @@ class Lexer {
 					tokens.push(readComment());
 					return;
 				}
-				if (isStrict) throw new Exception(ECustom('Unexpected text after quoted value at line $line'));
+				if (isStrict) throw new Error(ECustom('Unexpected text after quoted value at line $line'));
 			} else if (isStrict) {
-				throw new Exception(ECustom('unclosed string starting at line $valueLine'));
+				throw new Error(ECustom('unclosed string starting at line $valueLine'));
 			}
 
 			pos = valueStart;

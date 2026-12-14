@@ -3,7 +3,7 @@ package mini;
 import mini.Lexer.LexerFlags;
 import haxe.extern.EitherType;
 import mini.Lexer.Token;
-import mini.utils.Exception;
+import mini.utils.Error;
 import mini.types.CommentVariant;
 import mini.Ini;
 
@@ -33,7 +33,7 @@ class Parser {
                     current.entries.push(Comment(c, variant));
                 case Newline: next();
                 case Eof: break;
-                default: throw new Exception(ECustom("Unexpected token at line " + line + ": " + Std.string(peek())));
+                default: throw new Error(ECustom("Unexpected token at line " + line + ": " + Std.string(peek())));
             }
         }
 
@@ -45,7 +45,7 @@ class Parser {
 
         final name = switch next() {
             case SectionName(name) | Identifier(name): name;
-            default: throw new Exception(ECustom('Expected section name at line $line'));
+            default: throw new Error(ECustom('Expected section name at line $line'));
         }
 
         expect(SectionEnd);
@@ -55,14 +55,14 @@ class Parser {
     function parseKeyValue():Entry {
         final key = switch next() {
             case Identifier(s): s;
-            default: throw new Exception(ECustom('Expected key at line $line'));
+            default: throw new Error(ECustom('Expected key at line $line'));
         }
 
         expect(Equals);
 
         final value = switch next() {
             case StringLit(s) | Identifier(s): s;
-            default: throw new Exception(ECustom('Expected value after key $key at line $line'));
+            default: throw new Error(ECustom('Expected value after key $key at line $line'));
         }
 
         return Pair(key, value);
@@ -78,7 +78,7 @@ class Parser {
 	}
 
     inline function next():Token {
-        if (pos >= tokens.length) throw new Exception(ECustom("Unexpected end of input at line " + line));
+        if (pos >= tokens.length) throw new Error(ECustom("Unexpected end of input at line " + line));
         final token:Token = tokens[pos++];
         if (token == Newline) line++;
         return token;
@@ -87,7 +87,7 @@ class Parser {
 	inline function expect(expected:Token):Void {
 		final token:Token = next();
 		if (!Type.enumEq(token, expected)) { // mrrp~
-			throw new Exception(ECustom('Expected ${Std.string(expected)} but got ${Std.string(token)} at line $line'));
+			throw new Error(ECustom('Expected ${Std.string(expected)} but got ${Std.string(token)} at line $line'));
 		}
 	}
 
