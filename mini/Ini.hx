@@ -58,6 +58,10 @@ class Ini {
 		return Parser.parse(str);
 	}
 
+	public static function stringify(ini:Ini):String {
+		return Printer.print(ini);
+	}
+
 	/**
 	 * This instances children.
 	 */
@@ -251,7 +255,7 @@ class Ini {
 	 * @return StringBuf
 	 */
 	@:to public function toString():String {
-		return Printer.serialize(this);
+		return Printer.print(this);
 	}
 
 	/**

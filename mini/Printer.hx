@@ -5,25 +5,7 @@ using StringTools;
 
 @:nullSafety(Strict)
 class Printer {
-	/**
-	 * Mirror of `Printer.serialize(x)`
-	 * @param doc The given `Ini` document.
-	 * @return Serialized `Ini` document, expressed as a string.
-	 */
 	@:noUsing static public function print(doc:Ini):String {
-		return Printer.serialize(doc);
-	}
-
-	/**
-	 * Mirror of `Printer.serialize(x)`
-	 * @param doc The given `Ini` document.
-	 * @return Serialized `Ini` document, expressed as a string.
-	 */
-	@:noUsing static public function stringify(doc:Ini):String {
-		return Printer.serialize(doc);
-	}
-	
-	@:noUsing static public function serialize(doc:Ini):String {
 		//
 		final stringBuffer:StringBuf = new StringBuf();
 
