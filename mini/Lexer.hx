@@ -302,8 +302,8 @@ class Lexer {
 	}
 
 	/** tokenize it!!!! **/
-	public static function tokenize(__data:String, ?flags:LexerFlags):Array<Token> {
-		final lexer:Lexer = new Lexer(__data, flags);
+	public static function tokenize(__data:String, ?flags:Null<LexerFlags>):Array<Token> {
+		final lexer:Lexer = new Lexer(__data, flags ?? LexerFlags.DEFAULT);
 		final tokens:Array<Token> = new Array<Token>();
 
 		var token;

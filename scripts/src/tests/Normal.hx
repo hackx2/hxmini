@@ -1,10 +1,12 @@
 package tests;
 
+import mini.Lexer;
 import haxe.Resource;
 
 final class Normal extends Test {
 	@:noCompletion override function test():Null<Bool> {
-		final ini:Ini = Parser.parse(Resource.getString('testing_ini'));
+		final tokens = Lexer.tokenize(Resource.getString('testing_ini'));
+		final ini:Ini = Parser.parse(tokens);
 		trace(ini.get('hai'));
 		final main:Ini = ini.elementsNamed("Main").next();
 		trace('[Global]');

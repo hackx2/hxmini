@@ -1,11 +1,12 @@
 package tests;
 
+import mini.Lexer;
 import haxe.Resource;
 import mini.Access as MAccess;
 
 final class Access extends Test {
 	@:noCompletion override function test():Null<Bool> {
-		final ini:Ini = Parser.parse(Resource.getString('testing_ini'));
+		final ini:Ini = Parser.parse(Lexer.tokenize(Resource.getString('testing_ini')));
 		final access:MAccess = new MAccess(ini);
 
 		if (access.has.section.General) {
