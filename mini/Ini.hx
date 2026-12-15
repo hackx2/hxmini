@@ -31,6 +31,11 @@ class Ini extends Section {
 		return s != null && sections.remove(s);
 	}
 
+	/** Check if a section exists **/
+	public function hasSection(name:String):Bool {
+		return section(name) != null;
+	}
+
 	// Parsing and printing...
 
 	public function toString():String return Printer.print(this);

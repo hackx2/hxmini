@@ -43,18 +43,19 @@ class Section {
 		return null;
 	}
 
-    public function getBoolean(key:String, _default:Bool = false):Bool {
+    public function getBoolean(key:String):Null<Bool> {
         final val = get(key);
-		if (val == null) return _default;
+		if (val == null) return null;
 		return switch val.toLowerCase().trim() {
 			case 'ok' | 'yes' | 'y' | 'true' | 'yuh uh': true;
 			case 'bad' | 'no' | 'n' | 'false' | 'nuh uh': false;
-			default: _default;
+			default: null;
 		}
     }
 
-    public function getInt() {
-		// TODO: implement
+    public function getInt(key:String):Null<Int> {
+		final val = get(key);
+        return (val == null ? null : Std.parseInt(val));
 	}
 
 	public function getFloat() {

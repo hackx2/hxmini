@@ -1,5 +1,6 @@
 package cases;
 
+import sys.io.File;
 import mini.Ini;
 import mini.Lexer.LexerFlags;
 import utest.Assert;
@@ -59,5 +60,30 @@ class IniTest extends Test {
         
         ini.set('no', 'nuh uh');
         Assert.isFalse(ini.getBoolean('no'));
+    }
+
+    function testGenericIni() {
+        final ini = Ini.parse(File.getContent('tests/test.ini'));
+        Assert.equals("orbl", ini.section("General").get('name'));
+    }
+
+    function testCodenameIni() {
+        final ini = Ini.parse(File.getContent('tests/codename_mod.ini'));
+
+        final common = ini.section("Common");
+        Assert.equals("Vs CORE", common.get('NAME'));
+        Assert.equals("hackx2", common.get('AUTHOR'));
+        Assert.equals("", common.get('DESCRIPTION'));
+        Assert.equals("1.0.0 (polished ; cancelled build)", common.get('VERSION'));
+        Assert.equals(3, common.getInt('API_VERSION'));
+        Assert.equals('discord://-/invite/nDxJasK2dR', common.get('DOWNLOAD_LINK'));
+        // i think this is enough for common?
+
+        final flags = ini.section('Flags');
+        Assert.isFalse(flags.getBoolean('DISABLE_WARNING_SCREEN'));
+        Assert.isTrue(flags.getBoolean('DISABLE_LANGUAGES'));
+
+        // redirect flag
+        Assert.isTrue(ini.hasSection('StateRedirects.force'));
     }
 }
