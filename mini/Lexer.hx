@@ -7,13 +7,13 @@ using StringTools;
 
 // todo: token class + token type enum abstract, INSTEAD OF individual token enums
 enum Token {
-	SectionStart;
-	SectionEnd;
-	Identifier(s:String);
-	StringLit(s:String);
-	SectionName(name:String);
-	Equals;
-	Newline;
+	SectionStart; // [
+	SectionEnd; // ]
+	Identifier(s:String); // ... =
+	StringLit(s:String); // = ...
+	SectionName(name:String); // [ ... ]
+	Equals; // =
+	Newline; // \n
 	Comment(comment:String, variant:CommentVariant);
 	Eof;
 }
@@ -122,7 +122,7 @@ class Lexer {
 
 	function readComment() {
 		final variant = next() == '#'.code ? HASHTAG : SEMICOLON;
-		return Comment(advanceToEol().trim(), variant);
+		return Comment(advanceToEol().rtrim(), variant);
 	}
 
 	function doSectionHeader():Bool {
@@ -231,7 +231,7 @@ class Lexer {
 			if (split != -1) {
 				tokens.push(Identifier(raw.substring(0, split).rtrim()));
 				// back to the comment prefix
-				pos = valueStart-split;
+				pos = valueStart+split;
 				tokens.push(readComment());
 				return;
 			}

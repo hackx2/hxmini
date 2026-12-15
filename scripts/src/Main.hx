@@ -26,10 +26,14 @@ class Main {
 		trace(ini.get('hewwo'));
 		final sec = ini.section('General');
 		trace(sec.get('welcome_message'));
+		sec.comment('mrrrrp!!', HASHTAG);
 		trace(ini.sections);
 
 		trace('--');
-		trace(mini.Printer.print(ini));
+		final __ = mini.Printer.print(ini);
+		trace(__);
+		final ini2 = Ini.parse(__);
+		trace(mini.Printer.print(ini2) == __);
 		trace('--');
 		final timeTaken:Float = (haxe.Timer.stamp() - time)*1000;
 		trace('Finished in $timeTaken seconds!\nAll tests passed!\n');

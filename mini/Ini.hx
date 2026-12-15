@@ -1,12 +1,8 @@
 package mini;
 
+import mini.Parser;
 import mini.Lexer.LexerFlags;
 import mini.types.CommentVariant;
-
-enum Entry {
-	Pair(key:String, val:String, ?multiLine:Bool);
-	Comment(text:String, variant:CommentVariant);
-}
 
 class Section {
 	public var name:Null<String>;

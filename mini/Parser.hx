@@ -9,6 +9,11 @@ import mini.Ini;
 
 using StringTools;
 
+enum Entry {
+	Pair(key:String, val:String);
+	Comment(text:String, variant:CommentVariant, ?isInline:Bool);
+}
+
 @:nullSafety(Strict)
 class Parser {
     public var tokens:Array<Token>;
@@ -27,7 +32,14 @@ class Parser {
                 case SectionStart: 
                     current = parseSection();
                     doc.sections.push(current);
-                case Identifier(_): current.entries.push(parseKeyValue());
+                case Identifier(_): 
+                    current.entries.push(parseKeyValue());
+                    switch next() {
+                        case Comment(text, variant):
+                            next();
+                            current.entries.push(Comment(text, variant, true));
+                        default: 
+                    }
                 case Comment(c, variant):
                     next();
                     current.entries.push(Comment(c, variant));
@@ -72,7 +84,6 @@ class Parser {
 
 	inline function peek(?offset:Int = 0):Token { // -w-
         offset ??= 0;
-
         final position:Int = pos - offset;
 		return position < tokens.length ? tokens[position] : Eof;
 	}
