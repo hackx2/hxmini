@@ -1,8 +1,11 @@
 package cases;
 
+import mini.Ini;
 import mini.Lexer.LexerFlags;
 import utest.Assert;
 import utest.Test;
+
+using StringTools;
 
 class IniTest extends Test {
     @:ignore
@@ -21,7 +24,11 @@ class IniTest extends Test {
         Assert.raises(() -> eval('[meow] meow=haaiiii'));
     }
     // AAA IM SO LAZYYYYY
-    function name() {
-        
+    function testComments() {
+        final ini = new Ini();
+        final comment = ini.comment('hewwo!');
+        Assert.isTrue(Ini.stringify(ini).contains('hewwo!'));
+        ini.remove(comment);
+        Assert.isFalse(Ini.stringify(ini).contains('hewwo!'));
     }
 }

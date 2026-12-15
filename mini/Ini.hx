@@ -1,5 +1,6 @@
 package mini;
 
+import haxe.extern.EitherType;
 import mini.Lexer.CommentVariant;
 import mini.Parser;
 import mini.Lexer.LexerFlags;
@@ -29,7 +30,6 @@ class Section {
 		entries.push(Pair(key, value));
 	}
 
-	// todo: get all func
 	public function get(key:String):Null<String> {
 		var i = entries.length - 1; // loop backwards
 		while (i >= 0) {
@@ -46,20 +46,11 @@ class Section {
 		return get(key) != null;
 	}
 
-	// returns true if something was actually removed
-	public function remove(key:String):Bool {
-		final lengthPrior = entries.length;
 
-		entries = entries.filter(e -> switch e {
-			case Pair(k, _): k != key;
-			default: true;
-		});
-
-		return entries.length != lengthPrior;
-	}
-
-	public function comment(text:String, variant:CommentVariant = SEMICOLON):Void {
-		entries.push(Comment(text, variant));
+	public function comment(text:String, variant:CommentVariant = SEMICOLON):Entry {
+		final comment = Comment(text, variant);
+		entries.push(comment);
+		return comment;
 	}
 
 	public function keys():Array<String> {
@@ -69,6 +60,21 @@ class Section {
 			default:
 		}
 		return out;
+	}
+
+	public function remove(key:EitherType<String, Entry>) {
+		if(key is String) {
+			final lengthPrior = entries.length;
+
+			entries = entries.filter(e -> switch e {
+				case Pair(k, _): k != key;
+				default: true;
+			});
+
+			return entries.length != lengthPrior;
+		}
+
+		return entries.remove(key);
 	}
 }
 
@@ -102,6 +108,14 @@ class Ini {
 
 	public function set(key:String, value:String):Void {
 		root.set(key, value);
+	}
+
+	public function comment(text:String, variant:CommentVariant = SEMICOLON) {
+		return root.comment(text, variant);
+	}
+
+	public function remove(entry:Entry) {
+		return root.remove(entry);
 	}
 
 	// static api
