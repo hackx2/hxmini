@@ -4,7 +4,7 @@ import mini.Lexer.LexerFlags;
 import mini.types.CommentVariant;
 
 enum Entry {
-	Pair(key:String, val:String);
+	Pair(key:String, val:String, ?multiLine:Bool);
 	Comment(text:String, variant:CommentVariant);
 }
 
@@ -76,12 +76,8 @@ class Section {
 	}
 }
 
-// enum abstract LookupType(Int) to Int from Int {
-//     var SECTION;
-//     var PAIR;
-// }
-
 class Ini {
+	/** The **root** section... Everything at the top of the file that lacks a header. **/
 	var root:Section = new Section();
 	public var sections:Array<Section> = [];
 

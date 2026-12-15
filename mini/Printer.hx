@@ -1,10 +1,34 @@
 package mini;
 
+import mini.Ini.Section;
+import haxe.zip.Entry;
 import mini.utils.Tools;
 using StringTools;
 
-@:nullSafety(Strict)
+//@:nullSafety(Strict)
 class Printer {
+	@:access(mini.Ini)
+	public static function print(ini:Ini) {
+		final buf = new StringBuf();
+
+		function __handleEntry(section:Section) {
+			final sectionName = section.name;
+			if(sectionName != null) buf.add('[${sectionName}]\n');
+
+			for(entry in section.entries) switch entry {
+				case Pair(key, val, multiLine):
+					buf.add('$key=${val.contains('\n') ?'"""${val}"""' : val}\n');
+				case Comment(text, variant):
+					buf.add('$variant $text\n');
+			}
+		}
+
+		// todo: somehow
+		__handleEntry(ini.root);
+		for(section in ini.sections) __handleEntry(section);
+
+		return buf.toString();
+	}
 /*	@:noUsing static public function print(doc:Ini):String {
 		//
 		final stringBuffer:StringBuf = new StringBuf();

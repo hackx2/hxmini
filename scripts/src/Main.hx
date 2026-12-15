@@ -28,6 +28,9 @@ class Main {
 		trace(sec.get('welcome_message'));
 		trace(ini.sections);
 
+		trace('--');
+		trace(mini.Printer.print(ini));
+		trace('--');
 		final timeTaken:Float = (haxe.Timer.stamp() - time)*1000;
 		trace('Finished in $timeTaken seconds!\nAll tests passed!\n');
 	}
