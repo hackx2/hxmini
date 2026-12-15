@@ -1,8 +1,8 @@
 package mini;
 
+import mini.Lexer.CommentVariant;
 import mini.Parser;
 import mini.Lexer.LexerFlags;
-import mini.types.CommentVariant;
 
 class Section {
 	public var name:Null<String>;
@@ -17,7 +17,7 @@ class Section {
 		var i = entries.length - 1;
 		while (i >= 0) {
 			switch entries[i] {
-				case Pair(k, _) if(k==key):
+				case Pair(k, _) if (k == key):
 					entries[i] = Pair(key, value);
 					return;
 				default:
@@ -26,7 +26,7 @@ class Section {
 		}
 
 		// push a new pair if one doesn't already exist
-		entries.push(Pair(key,value));
+		entries.push(Pair(key, value));
 	}
 
 	// todo: get all func
@@ -75,20 +75,21 @@ class Section {
 class Ini {
 	/** The **root** section... Everything at the top of the file that lacks a header. **/
 	var root:Section = new Section();
+
 	public var sections:Array<Section> = [];
 
 	public function new() {}
 
 	// public instance-based api
 
-	// public function toString():String {
-	// 	return Printer.print(this);
-	// }
+	public function toString():String {
+		return Printer.print(this);
+	}
 
 	/** Returns the first section with the given `name`, or null **/
 	public function section(name:String):Null<Section> {
-		for(i in sections) {
-			if(i.name == name) {
+		for (i in sections) {
+			if (i.name == name) {
 				return i;
 			}
 		}
@@ -109,7 +110,7 @@ class Ini {
 		return Parser.parse(text, flags);
 	}
 
-	// public static function stringify(ini:Ini):String {
-	// 	return Printer.print(ini);
-	// }
+	public static function stringify(ini:Ini):String {
+		return Printer.print(ini);
+	}
 }

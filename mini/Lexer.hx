@@ -1,9 +1,13 @@
 package mini;
 
-import mini.types.CommentVariant;
 import mini.utils.Error;
 
 using StringTools;
+
+enum abstract CommentVariant(String) to String from String {
+    final SEMICOLON:CommentVariant = ';';
+    final HASHTAG:CommentVariant = '#';
+}
 
 // todo: token class + token type enum abstract, INSTEAD OF individual token enums
 enum Token {

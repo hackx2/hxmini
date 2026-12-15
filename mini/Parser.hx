@@ -1,10 +1,10 @@
 package mini;
 
+import mini.Lexer.CommentVariant;
 import mini.Lexer.LexerFlags;
 import haxe.extern.EitherType;
 import mini.Lexer.Token;
 import mini.utils.Error;
-import mini.types.CommentVariant;
 import mini.Ini;
 
 using StringTools;

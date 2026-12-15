@@ -1,8 +1,7 @@
 package mini;
 
 import mini.Ini.Section;
-import haxe.zip.Entry;
-import mini.utils.Tools;
+
 using StringTools;
 
 //@:nullSafety(Strict)
