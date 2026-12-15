@@ -25,7 +25,7 @@ class Parser {
     @:access(mini.Ini)
     public function parseIni():Ini {
         final doc = new Ini();
-        var current = doc.root;
+        var current:Section = doc;
 
         while (peek() != Eof) {
             switch peek() {

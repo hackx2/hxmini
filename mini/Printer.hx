@@ -1,25 +1,11 @@
 package mini;
 
-import mini.Ini.Section;
+import mini.Section;
 
 using StringTools;
 
 //@:nullSafety(Strict)
 class Printer {
-
-	static function isMultiline(val:String) {
-		return val.contains('\n') || val.contains('\r') || val != val.trim() 
-		|| val.contains(' ;') || val.contains(' #')
-		|| val.contains('\t;') || val.contains('\t#');
-	}
-
-	static function quoteValue(val:String) {
-		if(!val.contains('"""') && !val.contains('\\')) return '"""$val"""';
-		if(!val.contains("'''")) return "'''" + val + "'''";
-		// this is only valid whenever the RAW_VALUES flag is disabled
-		return '"""' + val.replace('\\', '\\\\').replace('"', '\\"') + '"""';
-	}
-
 	@:access(mini.Ini)
 	public static function print(ini:Ini) {
 		final buf = new StringBuf();
@@ -43,9 +29,22 @@ class Printer {
 		}
 
 		// todo: somehow
-		__handleEntry(ini.root);
+		__handleEntry(ini);
 		for(section in ini.sections) __handleEntry(section);
 
-		return buf.toString();
+		return buf.toString().ltrim();
+	}
+
+	static function isMultiline(val:String) {
+		return val.contains('\n') || val.contains('\r') || val != val.trim() 
+		|| val.contains(' ;') || val.contains(' #')
+		|| val.contains('\t;') || val.contains('\t#');
+	}
+
+	static function quoteValue(val:String) {
+		if(!val.contains('"""') && !val.contains('\\')) return '"""$val"""';
+		if(!val.contains("'''")) return "'''" + val + "'''";
+		// this is only valid whenever the RAW_VALUES flag is disabled
+		return '"""' + val.replace('\\', '\\\\').replace('"', '\\"') + '"""';
 	}
 }
