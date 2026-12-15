@@ -53,7 +53,7 @@ enum abstract LexerFlags(Int) to Int from Int { // i love numbers <3
 	var COLON_DELIMITERS = 1 << 5;
 
 	/** 
-	 * Stores values as written (doesn't escape anything). 
+	 * Stores values as written (doesn't escape anything).  ((( !!!CURRENTLY ISN'T FUNCTIONAL... PLEASE REFRAIN FROM USING!!! )))
 	 * 
 	 * e.g.:
 	 * ```ini

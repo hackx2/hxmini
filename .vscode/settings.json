@@ -1,3 +1,3 @@
 {
-    "haxe.configurations": [["tests/scripts/build-hl.hxml"], ["tests/scripts/build-cpp.hxml"]]
+    "haxe.configurations": [["tests/scripts/build.hxml"], ["tests/scripts/build-cpp.hxml"], ["tests/scripts/build-cppia.hxml"], ["tests/scripts/build-final.hxml"], ["tests/scripts/build-hl.hxml"], ["tests/scripts/build-js.hxml"], ["tests/scripts/build-lua.hxml"], ["tests/scripts/build-neko.hxml"], ["tests/scripts/build-py.hxml"]]
 }
