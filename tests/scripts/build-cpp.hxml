@@ -1,3 +1,3 @@
-scripts/build.hxml
+tests/scripts/build.hxml
 -cpp export/cpp/main.exe
 --cmd export\\cpp\\main.exe\\Main

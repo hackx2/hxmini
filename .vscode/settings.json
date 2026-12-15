@@ -1,0 +1,3 @@
+{
+    "haxe.configurations": [["tests/scripts/build-hl.hxml"], ["tests/scripts/build-cpp.hxml"]]
+}

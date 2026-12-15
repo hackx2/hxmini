@@ -1,0 +1,6 @@
+--cwd .
+--dce no
+-lib utest
+-cp tests
+-cp src
+-main tests.Suite
