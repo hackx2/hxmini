@@ -18,6 +18,7 @@ class IniTest extends Test {
     function testSections() {
         Assert.equals("haaiiii", eval('[meow]\nmeow=haaiiii').section('meow').get('meow'));
         Assert.equals("haaiiii", eval('[meow] meow=haaiiii', LexerFlags.DEFAULT & ~LexerFlags.STRICT).section('meow').get('meow'));
+        Assert.raises(() -> eval('[meow] meow=haaiiii'));
     }
     // AAA IM SO LAZYYYYY
     function name() {
