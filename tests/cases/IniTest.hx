@@ -9,20 +9,15 @@ import utest.Test;
 using StringTools;
 
 class IniTest extends Test {
-	@:ignore
-	static function eval(str:String, ?flags:LexerFlags) {
-		return mini.Ini.parse(str, flags);
-	}
-
 	function testRoot() {
-		Assert.equals("haaiiii", eval('meow=haaiiii').get('meow'));
-		Assert.equals("haaiiii", eval('meow="haaiiii"').get('meow'));
+		Assert.equals("haaiiii", Ini.parse('meow=haaiiii').get('meow'));
+		Assert.equals("haaiiii", Ini.parse('meow="haaiiii"').get('meow'));
 	}
 
 	function testSections() {
-		Assert.equals("haaiiii", eval('[meow]\nmeow=haaiiii').section('meow').get('meow'));
-		Assert.equals("haaiiii", eval('[meow] meow=haaiiii', LexerFlags.DEFAULT & ~LexerFlags.STRICT).section('meow').get('meow'));
-		Assert.raises(() -> eval('[meow] meow=haaiiii'));
+		Assert.equals("haaiiii", Ini.parse('[meow]\nmeow=haaiiii').section('meow').get('meow'));
+		Assert.equals("haaiiii", Ini.parse('[meow] meow=haaiiii', LexerFlags.DEFAULT & ~LexerFlags.STRICT).section('meow').get('meow'));
+		Assert.raises(() -> Ini.parse('[meow] meow=haaiiii'));
 
         //
 
@@ -85,5 +80,15 @@ class IniTest extends Test {
 
         // redirect flag
         Assert.isTrue(ini.hasSection('StateRedirects.force'));
+    }
+
+    function testIntegrity() { // :DDDD
+        final ini = Ini.stringify(Ini.parse(File.getContent('tests/codename_mod.ini')));
+        final ini2 = Ini.stringify(Ini.parse(ini));
+        Assert.equals(ini, ini2);
+
+        final ini3 = Ini.parse(ini2);
+        Assert.equals("Vs CORE", ini3.section('Common').get('NAME'));
+        Assert.equals(3, ini3.section('Common').getInt('API_VERSION'));
     }
 }
