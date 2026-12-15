@@ -158,7 +158,9 @@ class Lexer {
 			} else if (isStrict) {
 				throw new Error(ECustom('Unexpected text after section header at line $line'));
 			} else {
-				advanceToEol();
+				tokens.push(Newline);
+				doKeyValue();
+				return true;
 			}
 		}
 		consumeEol();

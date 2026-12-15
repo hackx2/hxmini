@@ -4,3 +4,4 @@
 -cp tests
 -cp src
 -main tests.Suite
+-D no-deprecation-warnings

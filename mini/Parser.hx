@@ -34,7 +34,7 @@ class Parser {
                     doc.sections.push(current);
                 case Identifier(_): 
                     current.entries.push(parseKeyValue());
-                    switch next() {
+                    switch peek() {
                         case Comment(text, variant):
                             next();
                             current.entries.push(Comment(text, variant, true));
