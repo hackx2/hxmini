@@ -34,15 +34,9 @@ class Parser {
                     doc.sections.push(current);
                 case Identifier(_): 
                     current.entries.push(parseKeyValue());
-                    switch peek() {
-                        case Comment(text, variant):
-                            next();
-                            current.entries.push(Comment(text, variant, true));
-                        default: 
-                    }
-                case Comment(c, variant):
+                case Comment(text, variant, isInline):
                     next();
-                    current.entries.push(Comment(c, variant));
+                    current.entries.push(Comment(text, variant, isInline));
                 case Newline: next();
                 case Eof: break;
                 default: throw new Error(ECustom("Unexpected token at line " + line + ": " + Std.string(peek())));

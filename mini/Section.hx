@@ -10,9 +10,7 @@ class Section {
 	public var name:Null<String>;
 	public var entries:Array<Entry> = [];
 
-	public function new(?name:String) {
-		this.name = name;
-	}
+	public function new(?name:String) this.name = name;
 
 	public function set(key:String, value:String) {
 		// change an already existing pair
@@ -73,27 +71,39 @@ class Section {
 		return comment;
 	}
 
-	public function keys():Array<String> {
-		final out:Array<String> = [];
-		for (e in entries) switch e {
-			case Pair(k, _): out.push(k);
-			default:
+	public function remove(key:String):Bool {
+		var removed = false;
+
+		var i = entries.length - 1;
+		while (i >= 0) {
+			switch entries[i] {
+				case Pair(k, _) if (k == key):
+					__removeAt(i);
+					removed = true;
+				default:
+			}
+			i--;
 		}
-		return out;
+        
+		return removed;
 	}
 
-    public function remove(key:String):Bool {
-        final lengthPrior = entries.length;
+	public function removeEntry(entry:Entry):Bool {
+		final i = entries.indexOf(entry);
+		if (i == -1) return false;
+		__removeAt(i);
+		return true;
+	}
 
-        entries = entries.filter(e -> switch e {
-            case Pair(k, _): k != key;
-            default: true;
-        });
+    @:noCompletion
+	inline function __removeAt(i:Int):Void {
+        final index = i + 1;
 
-        return entries.length != lengthPrior;
-    }
-
-	public function removeEntry(key:Entry):Bool {
-		return entries.remove(key);
+		if (entries[i].match(Pair(_, _)) && index < entries.length)
+			switch entries[index] {
+				case Comment(_, _, true): entries.splice(index, 1);
+				default: // yes, do nothing ^w^
+			}
+		entries.splice(i, 1);
 	}
 }

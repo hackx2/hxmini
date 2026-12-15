@@ -18,7 +18,7 @@ enum Token {
 	SectionName(name:String); // [ ... ]
 	Equals; // =
 	Newline; // \n
-	Comment(comment:String, variant:CommentVariant);
+	Comment(comment:String, variant:CommentVariant, isInline:Bool);
 	Eof;
 }
 
@@ -124,9 +124,9 @@ class Lexer {
 		doKeyValue();
 	}
 
-	function readComment() {
+	function readComment(isInline:Bool = false) {
 		final variant = next() == '#'.code ? HASHTAG : SEMICOLON;
-		return Comment(advanceToEol().rtrim(), variant);
+		return Comment(advanceToEol().rtrim(), variant, isInline);
 	}
 
 	function doSectionHeader():Bool {
@@ -151,10 +151,14 @@ class Lexer {
 		tokens.push(SectionName(name));
 		tokens.push(SectionEnd);
 
+		if(isCommentPrefix(peek())) {
+			tokens.push(readComment(true));
+		}
+
 		skipSpaces();
 		if (!isEol()) {
 			if (isCommentPrefix(peek())) {
-				tokens.push(readComment());
+				tokens.push(readComment(true));
 			} else if (isStrict) {
 				throw new Error(ECustom('Unexpected text after section header at line $line'));
 			} else {
@@ -218,7 +222,7 @@ class Lexer {
 				}
 				if (isCommentPrefix(peek())) {
 					tokens.push(StringLit(s));
-					tokens.push(readComment());
+					tokens.push(readComment(true));
 					return;
 				}
 				if (isStrict) throw new Error(ECustom('Unexpected text after quoted value at line $line'));
@@ -238,7 +242,7 @@ class Lexer {
 				tokens.push(Identifier(raw.substring(0, split).rtrim()));
 				// back to the comment prefix
 				pos = valueStart+split;
-				tokens.push(readComment());
+				tokens.push(readComment(true));
 				return;
 			}
 		}
