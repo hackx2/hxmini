@@ -9,13 +9,13 @@ enum abstract CommentVariant(String) to String from String {
     final HASHTAG:CommentVariant = '#';
 }
 
-// todo: token class + token type enum abstract, INSTEAD OF individual token enums
 enum Token {
 	SectionStart; // [
 	SectionEnd; // ]
 	Identifier(s:String); // ... =
 	StringLit(s:String); // = ...
 	SectionName(name:String); // [ ... ]
+	// TODO: create some kind of delimiter type enum abstract
 	Equals; // =
 	Newline; // \n
 	Comment(comment:String, variant:CommentVariant, isInline:Bool);
@@ -43,7 +43,7 @@ enum abstract LexerFlags(Int) to Int from Int { // i love numbers <3
 	var HASHTAG_COMMENTS = 1 << 4;
 
 	/** 
-	 * Allow colon delimiters (like Python)
+	 * Also allow colon delimiters (like Python)
 	 * 
 	 * e.g.:
 	 * ```ini
@@ -171,15 +171,24 @@ class Lexer {
 		return true;
 	}
 
+	function findDelimiter(from, eol:Int) {
+		final allowColon = flags.contains(COLON_DELIMITERS);
+		for(i in from...eol) {
+			final code = __data.fastCodeAt(i);
+			if(code == "=".code || (allowColon && code == ":".code)) return i;
+		}
+		return -1;
+	}
+
 	function doKeyValue():Void {
 		final start:Int = pos;
-		final separatorCharacter = flags.contains(COLON_DELIMITERS) ? ':' : '='; // todo: let u customize this :3
-		final eq:Int = __data.indexOf(separatorCharacter, start);
+		final eol = findEol(start);
+		final eq:Int = findDelimiter(start, eol);
 
 		final isStrict = flags.contains(STRICT);
 
-		if (eq == -1 || eq >= findEol(start)) {
-			if (isStrict) throw new Error(ECustom('Expected \'${separatorCharacter}\' at line $line'));
+		if (eq == -1 || eq >= eol) {
+			if (isStrict) throw new Error(ECustom('Expected \'=\' at line $line'));
 			advanceToEol();
 			consumeEol();
 			return;
