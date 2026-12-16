@@ -5,8 +5,13 @@ import mini.utils.Error;
 using StringTools;
 
 enum abstract CommentVariant(String) to String from String {
-    final SEMICOLON:CommentVariant = ';';
-    final HASHTAG:CommentVariant = '#';
+	final SEMICOLON:CommentVariant = ';';
+	final HASHTAG:CommentVariant = '#';
+}
+
+enum abstract DelimiterType(String) to String from String {
+	final EQUALS = "=";
+	final COLON = ":";
 }
 
 enum Token {
@@ -16,7 +21,7 @@ enum Token {
 	StringLit(s:String); // = ...
 	SectionName(name:String); // [ ... ]
 	// TODO: create some kind of delimiter type enum abstract
-	Equals; // =
+	Delimiter(type:DelimiterType); // =
 	Newline; // \n
 	Comment(comment:String, variant:CommentVariant, isInline:Bool);
 	Eof;
@@ -27,14 +32,14 @@ enum abstract LexerFlags(Int) to Int from Int { // i love numbers <3
 
 	/** complains about everything ^w^ **/
 	var STRICT = 1 << 0;
-	/** 
-	 * Allow multiline strings. 
-	 * 
+	/**
+	 * Allow multiline strings.
+	 *
 	 * e.g.:
 	 * ```ini
 	 * val = """
 	 * string here!!
-	 * """ 
+	 * """
 	 * ```
 	 */
 	var MULTILINE_STRINGS = 1 << 1;
@@ -42,9 +47,9 @@ enum abstract LexerFlags(Int) to Int from Int { // i love numbers <3
 	var SEMICOLON_COMMENTS = 1 << 3;
 	var HASHTAG_COMMENTS = 1 << 4;
 
-	/** 
+	/**
 	 * Also allow colon delimiters (like Python)
-	 * 
+	 *
 	 * e.g.:
 	 * ```ini
 	 * val: "waves"
@@ -52,26 +57,27 @@ enum abstract LexerFlags(Int) to Int from Int { // i love numbers <3
 	 */
 	var COLON_DELIMITERS = 1 << 5;
 
-	/** 
+	/**
 	 * Stores values as written (doesn't escape anything).  ((( !!!CURRENTLY ISN'T FUNCTIONAL... PLEASE REFRAIN FROM USING!!! )))
-	 * 
+	 *
 	 * e.g.:
 	 * ```ini
 	 * val = "C:\new\tab\or\something"
 	 * ```
 	 */
 	var RAW_VALUES = 1 << 6;
-	
+
 
 	//todo: more flags n' stuff... give ppl more control over this ^w^
 
 	public static final DEFAULT:LexerFlags = STRICT | MULTILINE_STRINGS | SEMICOLON_COMMENTS | HASHTAG_COMMENTS | INLINE_COMMENTS; // make a macro do all dis
-	
+
 	public inline function contains(val:LexerFlags) {
 		return (this & val) == val;
 	}
 }
 
+// TODO: move validation to the parser ^w^
 @:nullSafety(Strict)
 class Lexer {
 	/** config **/
@@ -171,7 +177,7 @@ class Lexer {
 		return true;
 	}
 
-	function findDelimiter(from, eol:Int) {
+	function findDelimiter(from, eol:Int):Int {
 		final allowColon = flags.contains(COLON_DELIMITERS);
 		for(i in from...eol) {
 			final code = __data.fastCodeAt(i);
@@ -183,16 +189,20 @@ class Lexer {
 	function doKeyValue():Void {
 		final start:Int = pos;
 		final eol = findEol(start);
-		final eq:Int = findDelimiter(start, eol);
+
+		final eq = findDelimiter(start, eol);
 
 		final isStrict = flags.contains(STRICT);
 
 		if (eq == -1 || eq >= eol) {
-			if (isStrict) throw new Error(ECustom('Expected \'=\' at line $line'));
+			final expected = flags.contains(COLON_DELIMITERS) ? "'=' or ':'" : "'='";
+			if (isStrict) throw new Error(ECustom('Expected $expected at line $line'));
 			advanceToEol();
 			consumeEol();
 			return;
 		}
+
+		final delimiterType:DelimiterType = __data.charAt(eq);
 
 		final key:String = __data.substring(start, eq).rtrim();
 		if (key.length == 0) {
@@ -203,7 +213,7 @@ class Lexer {
 		}
 
 		tokens.push(Identifier(key));
-		tokens.push(Equals);
+		tokens.push(Delimiter(delimiterType));
 
 		pos = eq + 1;
 		doValue();

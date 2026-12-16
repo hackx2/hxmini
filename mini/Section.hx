@@ -1,5 +1,6 @@
 package mini;
 
+import mini.Lexer.DelimiterType;
 import haxe.extern.EitherType;
 import mini.Lexer.CommentVariant;
 import mini.Parser.Entry;
@@ -12,13 +13,13 @@ class Section {
 
 	public function new(?name:String) this.name = name;
 
-	public function set(key:String, value:String) {
+	public function set(key:String, value:String, ?delimiter:DelimiterType = EQUALS) {
 		// change an already existing pair
 		var i = entries.length - 1;
 		while (i >= 0) {
 			switch entries[i] {
-				case Pair(k, _) if (k == key):
-					entries[i] = Pair(key, value);
+				case Pair(k, _, _) if (k == key):
+					entries[i] = Pair(key, value, delimiter);
 					return this;
 				default:
 			}
@@ -26,7 +27,7 @@ class Section {
 		}
 
 		// push a new pair if one doesn't already exist
-		entries.push(Pair(key, value));
+		entries.push(Pair(key, value, delimiter));
 
         return this;
 	}
@@ -35,7 +36,7 @@ class Section {
 		var i = entries.length - 1; // loop backwards
 		while (i >= 0) {
 			switch entries[i] {
-				case Pair(k, val) if(k == key): return val;
+				case Pair(k, val, _) if(k == key): return val;
 				default: // do nothin' twin <3
 			}
 			i--;
@@ -78,7 +79,7 @@ class Section {
 		var i = entries.length - 1;
 		while (i >= 0) {
 			switch entries[i] {
-				case Pair(k, _) if (k == key):
+				case Pair(k, _, _) if (k == key):
 					__removeAt(i);
 					removed = true;
 				default:
@@ -100,7 +101,7 @@ class Section {
 	inline function __removeAt(i:Int):Void {
         final index = i + 1;
 
-		if (entries[i].match(Pair(_, _)) && index < entries.length)
+		if (entries[i].match(Pair(_, _, _)) && index < entries.length)
 			switch entries[index] {
 				case Comment(_, _, true): entries.splice(index, 1);
 				default: // yes, do nothing ^w^

@@ -19,7 +19,7 @@ class LexerTest extends Test {
 			Comment(" sure", HASHTAG, true),
 			Newline,
 			Identifier("yo"),
-			Equals,
+			Delimiter(EQUALS),
 			Identifier("y"),
 			Newline
 		];

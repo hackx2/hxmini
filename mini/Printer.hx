@@ -15,10 +15,10 @@ class Printer {
 			if(sectionName != null) buf.add('\n[${sectionName}]');
 
 			for(entry in section.entries) switch entry {
-				case Pair(key, val): if(isMultiline(val)) {
-					buf.add('\n$key=${quoteValue(val)}');
+				case Pair(key, val, delimiter): if(isMultiline(val)) {
+					buf.add('\n$key${delimiter}${quoteValue(val)}');
 				} else {
-					buf.add('\n$key=$val');
+					buf.add('\n$key${delimiter}$val');
 				}
 				case Comment(text, variant, isInline): if (isInline) {
 					buf.add(' $variant$text');
@@ -36,7 +36,7 @@ class Printer {
 	}
 
 	static function isMultiline(val:String) {
-		return val.contains('\n') || val.contains('\r') || val != val.trim() 
+		return val.contains('\n') || val.contains('\r') || val != val.trim()
 		|| val.contains(' ;') || val.contains(' #')
 		|| val.contains('\t;') || val.contains('\t#');
 	}
