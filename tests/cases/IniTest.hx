@@ -1,5 +1,6 @@
 package cases;
 
+import mini.Lexer;
 import sys.io.File;
 import mini.Ini;
 import mini.Lexer.LexerFlags;
@@ -63,7 +64,7 @@ class IniTest extends Test {
     }
 
     function testCodenameIni() {
-        final ini = Ini.parse(File.getContent('tests/codename_mod.ini'));
+        final ini = Ini.parse(File.getContent('tests/codename_mod.ini'), LexerFlags.DEFAULT | COLON_DELIMITERS);
 
         final common = ini.section("Common");
         Assert.equals("Vs CORE", common.get('NAME'));
@@ -83,11 +84,13 @@ class IniTest extends Test {
     }
 
     function testIntegrity() { // :DDDD
-        final ini = Ini.stringify(Ini.parse(File.getContent('tests/codename_mod.ini')));
-        final ini2 = Ini.stringify(Ini.parse(ini));
+        final conf = LexerFlags.DEFAULT | COLON_DELIMITERS;
+
+        final ini = Ini.stringify(Ini.parse(File.getContent('tests/codename_mod.ini'), conf));
+        final ini2 = Ini.stringify(Ini.parse(ini, conf));
         Assert.equals(ini, ini2);
 
-        final ini3 = Ini.parse(ini2);
+        final ini3 = Ini.parse(ini2, conf);
         Assert.equals("Vs CORE", ini3.section('Common').get('NAME'));
         Assert.equals(3, ini3.section('Common').getInt('API_VERSION'));
     }
