@@ -72,38 +72,31 @@ class Lexer {
 
 	function doSectionHeader():Bool {
 		final start:Int = pos;
+		final eol:Int = findEol(start);
 		final close:Int = __data.indexOf("]", start + 1);
 
-		final isStrict = flags.contains(STRICT);
-
-		if (close == -1 || close >= findEol(start)) {
-			if (isStrict) throw new Error(ECustom('Unclosed section header at line $line'));
-			return false;
-		}
-
-		final name:String = __data.substring(start + 1, close).trim();
-		if (name.length == 0) {
-			if (isStrict) throw new Error(ECustom('Empty section name at line $line'));
-			return false;
-		}
-
-		pos = close + 1;
 		tokens.push(SectionStart);
-		tokens.push(SectionName(name));
-		tokens.push(SectionEnd);
+		if(close != -1 && close < eol) {
+			tokens.push(SectionName(__data.substring(start + 1, close).trim()));
+			tokens.push(SectionEnd);
+			pos = close + 1;
+		} else {
+			// if theres no `[`, we just emit what is there.
+			// malformation detection is the parsers job.
+			tokens.push(SectionName(__data.substring(start + 1, eol).trim()));
+			pos = eol;
+		}
 
 		skipSpaces();
-		if (!isEol()) {
-			if (isInlineComment()) {
-				tokens.push(readComment(true));
-			} else if (isStrict) {
-				throw new Error(ECustom('Unexpected text after section header at line $line'));
-			} else {
-				tokens.push(Newline);
+
+		if(!isEol()) {
+			if(isInlineComment()) tokens.push(readComment(true));
+			else {
 				doKeyValue();
 				return true;
 			}
 		}
+		
 		consumeEol();
 		return true;
 	}
