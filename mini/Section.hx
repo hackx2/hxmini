@@ -44,12 +44,13 @@ class Section {
 		return null;
 	}
 
+	// TODO: let you change the truthy/falsy cases... 
 	public function getBoolean(key:String):Null<Bool> {
 		final val = get(key);
 		if (val == null) return null;
 		return switch val.toLowerCase().trim() {
-			case 'ok' | 'yes' | 'y' | 'true' | 'yuh uh': true;
-			case 'bad' | 'no' | 'n' | 'false' | 'nuh uh': false;
+			case 'yes' | 'y' | 'true' | '1': true;
+			case 'no' | 'n' | 'false' | '0': false;
 			default: null;
 		}
 	}
@@ -57,14 +58,23 @@ class Section {
 	public function getInt(key:String):Null<Int> {
 		final val = get(key);
 		return (val == null ? null : Std.parseInt(val));
-}
+	}
 
-	public function getFloat() {
-		// TODO: implement
+	public function getFloat(key:String):Null<Float> {
+		final val = get(key);
+		return (val == null ? null : Std.parseFloat(val));
 	}
 
 	public function has(key:String):Bool {
-		return get(key) != null;
+		var i = entries.length-1;
+		while (1 >= 0) {
+			switch entries[i] {
+				case Pair(k, _, _) if (key == k): return true;
+				default:
+			}
+			i--;
+		}
+		return false;
 	}
 
 	public function comment(text:String, variant:CommentVariant = SEMICOLON, ?isInline:Bool):Entry {

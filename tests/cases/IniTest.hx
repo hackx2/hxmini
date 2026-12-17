@@ -51,11 +51,19 @@ class IniTest extends Test {
     function testTypedGets() {
         // GET BOOLEAN
         final ini = new Ini();
-        ini.set('yes', 'yuh uh');
+        ini.set('yes', 'yes');
         Assert.isTrue(ini.getBoolean('yes'));
         
-        ini.set('no', 'nuh uh');
+        ini.set('no', '0');
         Assert.isFalse(ini.getBoolean('no'));
+
+        // float
+        ini.set('float', "1.23");
+        Assert.floatEquals(1.23, ini.getFloat('float'));
+
+        // int
+        ini.set('int', "32");
+        Assert.floatEquals(32, ini.getInt('int'));
     }
 
     function testGenericIni() {
