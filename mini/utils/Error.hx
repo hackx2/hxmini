@@ -2,6 +2,7 @@ package mini.utils;
 
 import haxe.Exception;
 
+// TODO: rewrite this slop
 class Error extends Exception {
 	public var line:Int;
 	public var kind:ExceptionKind;

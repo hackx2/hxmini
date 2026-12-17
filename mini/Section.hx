@@ -4,6 +4,7 @@ import mini.Lexer.DelimiterType;
 import haxe.extern.EitherType;
 import mini.Lexer.CommentVariant;
 import mini.Parser.Entry;
+import mini.utils.IniValue;
 
 using StringTools;
 
@@ -13,7 +14,7 @@ class Section {
 
 	public function new(?name:String) this.name = name;
 
-	public function set(key:String, value:String, ?delimiter:DelimiterType = EQUALS) {
+	public function set(key:String, value:IniValue, ?delimiter:DelimiterType = EQUALS) {
 		// change an already existing pair
 		var i = entries.length - 1;
 		while (i >= 0) {
@@ -107,15 +108,16 @@ class Section {
 		return true;
 	}
 
-	@:noCompletion
-	inline function __removeAt(i:Int):Void {
+	// deletes the entry at `i`, and if the entry is a key-value pair,
+	// remove any inline comments attached to it.
+	@:noCompletion inline function __removeAt(i:Int):Void {
 		final index = i + 1;
 
-		if (entries[i].match(Pair(_, _, _)) && index < entries.length)
-			switch entries[index] {
-				case Comment(_, _, true): entries.splice(index, 1);
-				default: // yes, do nothing ^w^
-			}
+		if (entries[i].match(Pair(_, _, _)) && index < entries.length) switch entries[index] {
+			case Comment(_, _, true): entries.splice(index, 1);
+			default: // yes, do nothing ^w^
+		}
+
 		entries.splice(i, 1);
 	}
 }
