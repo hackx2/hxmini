@@ -16,7 +16,7 @@ class Printer {
 
 			for(entry in section.entries) switch entry {
 				case Pair(key, val, delimiter): if(isMultiline(val)) {
-					buf.add('\n$key${delimiter}${quoteValue(val)}');
+					buf.add('\n$key${delimiter ?? EQUALS}${quoteValue(val)}');
 				} else {
 					buf.add('\n$key${delimiter}$val');
 				}

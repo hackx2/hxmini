@@ -63,12 +63,17 @@ class Section {
 
 	public function getFloat(key:String):Null<Float> {
 		final val = get(key);
-		return (val == null ? null : Std.parseFloat(val));
+		if(val == null) return null;
+
+		final float = Std.parseFloat(val);
+		if(Math.isNaN(float)) return null;
+
+		return float;
 	}
 
 	public function has(key:String):Bool {
 		var i = entries.length-1;
-		while (1 >= 0) {
+		while (i >= 0) {
 			switch entries[i] {
 				case Pair(k, _, _) if (key == k): return true;
 				default:
