@@ -8,6 +8,8 @@ import mini.utils.IniValue;
 
 using StringTools;
 
+// TODO: improve this somehow
+@:nullSafety(Strict)
 class Section {
 	public var name:Null<String>;
 	public var entries:Array<Entry> = [];

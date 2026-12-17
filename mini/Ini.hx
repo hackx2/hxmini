@@ -7,6 +7,7 @@ import mini.Lexer.LexerFlags;
 
 using StringTools;
 
+@:nullSafety(Strict)
 class Ini extends Section {
 	public var sections:Array<Section> = [];
 

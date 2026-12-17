@@ -4,80 +4,6 @@ import mini.utils.Error;
 
 using StringTools;
 
-enum abstract CommentVariant(String) to String from String {
-	final SEMICOLON:CommentVariant = ';';
-	final HASHTAG:CommentVariant = '#';
-}
-
-enum abstract DelimiterType(String) to String from String {
-	final EQUALS = "=";
-	final COLON = ":";
-}
-
-enum Token {
-	SectionStart; // [
-	SectionName(name:String); // [ ... ]
-	SectionEnd; // ]
-
-	Key(s:String); // ... =
-	Delimiter(type:DelimiterType); // =
-	Value(s:String); // = ...
-	
-	Newline; // \n
-	Comment(comment:String, variant:CommentVariant, isInline:Bool);
-	Eof;
-}
-
-enum abstract LexerFlags(Int) to Int from Int { // i love numbers <3
-	var NONE = 0x00;
-
-	/** complains about everything ^w^ **/
-	var STRICT = 1 << 0;
-	/**
-	 * Allow multiline strings.
-	 *
-	 * e.g.:
-	 * ```ini
-	 * val = """
-	 * string here!!
-	 * """
-	 * ```
-	 */
-	var MULTILINE_STRINGS = 1 << 1;
-	var INLINE_COMMENTS = 1 << 2;
-	var SEMICOLON_COMMENTS = 1 << 3;
-	var HASHTAG_COMMENTS = 1 << 4;
-
-	/**
-	 * Also allow colon delimiters (like Python)
-	 *
-	 * e.g.:
-	 * ```ini
-	 * val: "waves"
-	 * ```
-	 */
-	var COLON_DELIMITERS = 1 << 5;
-
-	/**
-	 * Stores values as written (doesn't escape anything).  ((( !!!CURRENTLY ISN'T FUNCTIONAL... PLEASE REFRAIN FROM USING!!! )))
-	 *
-	 * e.g.:
-	 * ```ini
-	 * val = "C:\new\tab\or\something"
-	 * ```
-	 */
-	var RAW_VALUES = 1 << 6;
-
-
-	//todo: more flags n' stuff... give ppl more control over this ^w^
-
-	public static final DEFAULT:LexerFlags = STRICT | MULTILINE_STRINGS | SEMICOLON_COMMENTS | HASHTAG_COMMENTS | INLINE_COMMENTS; // make a macro do all dis
-
-	public inline function contains(val:LexerFlags) {
-		return (this & val) == val;
-	}
-}
-
 // TODO: move validation to the parser ^w^
 @:nullSafety(Strict)
 class Lexer {
@@ -88,10 +14,6 @@ class Lexer {
 	public function new(__data:String, flags:LexerFlags = NONE) {
 		this.__data = __data;
 		this.flags = flags;
-
-		// // check bom
-		// if(__data.length == 0) pos = 0;
-		// if(peek(0) == 0xFEFF) pos = 1;
 		pos = _stripBOM();
 	}
 
@@ -339,7 +261,6 @@ class Lexer {
 		return buf.toString();
 	}
 
-
 	inline function peek(?offset:Int = 0):Int {
 		final pos = pos + (offset??0);
 		return pos < __data.length ? __data.fastCodeAt(pos) : -1;
@@ -375,6 +296,8 @@ class Lexer {
 		}
 	}
 
+	//////////////////////////////////////////////////////////////////////////////////////
+
 	/** tokenize it!!!! **/
 	public static function tokenize(__data:String, ?flags:Null<LexerFlags>):Array<Token> {
 		final lexer:Lexer = new Lexer(__data, flags ?? LexerFlags.DEFAULT);
@@ -386,5 +309,81 @@ class Lexer {
 		}
 
 		return tokens;
+	}
+}
+
+// ? Should we rename this to CommentPrefix?
+// ? Should we move both this, and DelimiterType to another file?
+enum abstract CommentVariant(String) to String from String {
+	final SEMICOLON:CommentVariant = ';';
+	final HASHTAG:CommentVariant = '#';
+}
+
+enum abstract DelimiterType(String) to String from String {
+	final EQUALS = "=";
+	final COLON = ":";
+}
+
+enum Token {
+	SectionStart; // [
+	SectionName(name:String); // [ ... ]
+	SectionEnd; // ]
+
+	Key(s:String); // ... =
+	Delimiter(type:DelimiterType); // =
+	Value(s:String); // = ...
+
+	Newline; // \n
+	Comment(comment:String, variant:CommentVariant, isInline:Bool);
+	Eof;
+}
+
+enum abstract LexerFlags(Int) to Int from Int { // i love numbers <3
+	var NONE = 0x00;
+
+	/** complains about everything ^w^ **/
+	var STRICT = 1 << 0;
+	/**
+	 * Allow multiline strings.
+	 *
+	 * e.g.:
+	 * ```ini
+	 * val = """
+	 * string here!!
+	 * """
+	 * ```
+	 */
+	var MULTILINE_STRINGS = 1 << 1;
+	var INLINE_COMMENTS = 1 << 2;
+	var SEMICOLON_COMMENTS = 1 << 3;
+	var HASHTAG_COMMENTS = 1 << 4;
+
+	/**
+	 * Also allow colon delimiters (like Python)
+	 *
+	 * e.g.:
+	 * ```ini
+	 * val: "waves"
+	 * ```
+	 */
+	var COLON_DELIMITERS = 1 << 5;
+
+	/**
+	 * Stores values as written (doesn't escape anything).  ((( !!!CURRENTLY ISN'T FUNCTIONAL... PLEASE REFRAIN FROM USING!!! )))
+	 *
+	 * e.g.:
+	 * ```ini
+	 * val = "C:\new\tab\or\something"
+	 * ```
+	 */
+	var RAW_VALUES = 1 << 6;
+
+
+	//todo: more flags n' stuff... give ppl more control over this ^w^
+
+	public static final DEFAULT:LexerFlags = STRICT | MULTILINE_STRINGS | SEMICOLON_COMMENTS | HASHTAG_COMMENTS | INLINE_COMMENTS; // make a macro do all dis
+
+	public inline function contains(val:LexerFlags) {
+		return (this & val) == val;
 	}
 }
