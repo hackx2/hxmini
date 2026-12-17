@@ -2,7 +2,7 @@ package mini;
 
 import mini.Lexer.DelimiterType;
 import mini.Lexer.CommentVariant;
-import mini.Lexer.LexerFlags;
+import mini.utils.ConfigFlags;
 import haxe.extern.EitherType;
 import mini.Lexer.Token;
 import mini.utils.Error;
@@ -113,7 +113,7 @@ class Parser {
 	 * @param tokens Either `String` or `Array<Token>`
 	 * @return Returned a fully structured `Ini` class.
 	 */
-	public static function parse(tokens:EitherType<String, Array<Token>>, ?flags:LexerFlags):Ini {
+	public static function parse(tokens:EitherType<String, Array<Token>>, ?flags:ConfigFlags):Ini {
 		final tokens:Array<Token> = tokens is String ? Lexer.tokenize(tokens, flags) : cast tokens;
 		return new Parser(tokens).parseIni();
 	}

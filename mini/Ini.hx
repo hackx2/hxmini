@@ -3,7 +3,7 @@ package mini;
 import haxe.extern.EitherType;
 import mini.Lexer.CommentVariant;
 import mini.Parser;
-import mini.Lexer.LexerFlags;
+import mini.utils.ConfigFlags;
 
 using StringTools;
 
@@ -41,7 +41,7 @@ class Ini extends Section {
 
 	public function toString():String return Printer.print(this);
 
-	public static function parse(text:String, ?flags:LexerFlags) {
+	public static function parse(text:String, ?flags:ConfigFlags) {
 		return Parser.parse(text, flags);
 	}
 

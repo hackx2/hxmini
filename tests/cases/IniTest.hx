@@ -3,7 +3,7 @@ package cases;
 import mini.Lexer;
 import sys.io.File;
 import mini.Ini;
-import mini.Lexer.LexerFlags;
+import mini.utils.ConfigFlags;
 import utest.Assert;
 import utest.Test;
 
@@ -17,7 +17,7 @@ class IniTest extends Test {
 
 	function testSections() {
 		Assert.equals("haaiiii", Ini.parse('[meow]\nmeow=haaiiii').section('meow').get('meow'));
-		Assert.equals("haaiiii", Ini.parse('[meow] meow=haaiiii', LexerFlags.DEFAULT & ~LexerFlags.STRICT).section('meow').get('meow'));
+		Assert.equals("haaiiii", Ini.parse('[meow] meow=haaiiii', ConfigFlags.DEFAULT & ~ConfigFlags.STRICT).section('meow').get('meow'));
 		//Assert.raises(() -> Ini.parse('[meow] meow=haaiiii'));
 
         //
@@ -71,7 +71,7 @@ class IniTest extends Test {
     }
 
     function testCodenameIni() {
-        final ini = Ini.parse(File.getContent('tests/codename_mod.ini'), LexerFlags.DEFAULT | COLON_DELIMITERS);
+        final ini = Ini.parse(File.getContent('tests/codename_mod.ini'), ConfigFlags.DEFAULT | COLON_DELIMITERS);
 
         final common = ini.section("Common");
         Assert.equals("Vs CORE", common.get('NAME'));
@@ -94,7 +94,7 @@ class IniTest extends Test {
     }
 
     function testIntegrity() { // :DDDD
-        final conf = LexerFlags.DEFAULT | COLON_DELIMITERS;
+        final conf = ConfigFlags.DEFAULT | COLON_DELIMITERS;
 
         final ini = Ini.stringify(Ini.parse(File.getContent('tests/codename_mod.ini'), conf));
         final ini2 = Ini.stringify(Ini.parse(ini, conf));
