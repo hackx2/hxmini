@@ -42,7 +42,6 @@ class IniTest extends Test {
 		ini.set('hi', "meow");
 		ini.comment(' yes', HASHTAG, true);
 		Assert.equals('hi=meow # yes', ini.toString());
-
         final ini = new Ini();
         ini.addSection('meow').comment('mrrp', SEMICOLON, true);
         Assert.equals('[meow] ;mrrp', ini.toString());
