@@ -29,7 +29,7 @@ class Section {
 		// push a new pair if one doesn't already exist
 		entries.push(Pair(key, value, delimiter));
 
-        return this;
+		return this;
 	}
 
 	public function get(key:String):Null<String> {
@@ -44,20 +44,20 @@ class Section {
 		return null;
 	}
 
-    public function getBoolean(key:String):Null<Bool> {
-        final val = get(key);
+	public function getBoolean(key:String):Null<Bool> {
+		final val = get(key);
 		if (val == null) return null;
 		return switch val.toLowerCase().trim() {
 			case 'ok' | 'yes' | 'y' | 'true' | 'yuh uh': true;
 			case 'bad' | 'no' | 'n' | 'false' | 'nuh uh': false;
 			default: null;
 		}
-    }
-
-    public function getInt(key:String):Null<Int> {
-		final val = get(key);
-        return (val == null ? null : Std.parseInt(val));
 	}
+
+	public function getInt(key:String):Null<Int> {
+		final val = get(key);
+		return (val == null ? null : Std.parseInt(val));
+}
 
 	public function getFloat() {
 		// TODO: implement
@@ -86,7 +86,7 @@ class Section {
 			}
 			i--;
 		}
-        
+
 		return removed;
 	}
 
@@ -97,9 +97,9 @@ class Section {
 		return true;
 	}
 
-    @:noCompletion
+	@:noCompletion
 	inline function __removeAt(i:Int):Void {
-        final index = i + 1;
+		final index = i + 1;
 
 		if (entries[i].match(Pair(_, _, _)) && index < entries.length)
 			switch entries[index] {

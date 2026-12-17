@@ -4,13 +4,13 @@ import mini.Section;
 
 using StringTools;
 
-//@:nullSafety(Strict)
+@:nullSafety(Strict)
 class Printer {
 	@:access(mini.Ini)
 	public static function print(ini:Ini) {
 		final buf = new StringBuf();
 
-		function __handleEntry(section:Section) {
+		function __handleEntry(section:Section):Void {
 			final sectionName = section.name;
 			if(sectionName != null) buf.add('\n[${sectionName}]');
 

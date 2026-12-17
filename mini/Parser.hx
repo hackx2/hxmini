@@ -12,7 +12,7 @@ using StringTools;
 
 enum Entry {
 	Pair(key:String, val:String, ?delimiter:DelimiterType);
-	Comment(text:String, variant:CommentVariant, ?isInline:Bool);
+	Comment(text:String, variant:CommentVariant, isInline:Bool);
 }
 
 @:nullSafety(Strict)
