@@ -28,11 +28,8 @@ class Printer {
 	
 	@:access(mini.Ini)
 	public static function print(ini:Ini) {
-		final buf = new StringBuf();
-
-		printSection(ini, buf);
+		final buf = printSection(ini);
 		for(section in ini.sections) printSection(section, buf);
-
 		return buf.toString().ltrim();
 	}
 
