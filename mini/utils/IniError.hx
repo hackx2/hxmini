@@ -9,6 +9,7 @@ class IniError {
     public function new(msg:EitherType<String, ErrorKind>, line:Int) {
         this.msg = msg;
         this.line = line;
+        // ? add columns too?
     }
 
     public function toString():String {

@@ -23,7 +23,12 @@ class Parser {
 	public var pos:Int = 0;
 	public var line:Int = 1;
 
-	public function new(tokens:Array<Token>) : Void  this.tokens = tokens;
+	public var flags:ConfigFlags;
+
+	public function new(tokens:Array<Token>, ?flags:ConfigFlags) {
+		this.flags = flags ?? ConfigFlags.DEFAULT;
+		this.tokens = tokens;
+	}
 
 	@:access(mini.Ini)
 	public function parseIni():Ini {
@@ -108,13 +113,8 @@ class Parser {
 
 	// ---
 
-	/**
-	 * Parses a list of tokens or a string into a `Ini` class.
-	 * @param tokens Either `String` or `Array<Token>`
-	 * @return Returned a fully structured `Ini` class.
-	 */
 	public static function parse(tokens:EitherType<String, Array<Token>>, ?flags:ConfigFlags):Ini {
 		final tokens:Array<Token> = tokens is String ? Lexer.tokenize(tokens, flags) : cast tokens;
-		return new Parser(tokens).parseIni();
+		return new Parser(tokens, flags).parseIni();
 	}
 }
