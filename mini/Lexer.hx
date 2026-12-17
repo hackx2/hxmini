@@ -87,6 +87,18 @@ class Lexer {
 	public function new(__data:String, flags:LexerFlags = NONE) {
 		this.__data = __data;
 		this.flags = flags;
+
+		// // check bom
+		// if(__data.length == 0) pos = 0;
+		// if(peek(0) == 0xFEFF) pos = 1;
+		pos = _stripBOM();
+	}
+
+	// https://en.wikipedia.org/wiki/Byte_order_mark
+	@:noCompletion function _stripBOM() {
+		if(peek(0) == 0xFEFF) return 1;
+		if(peek(0) == 0xEF && peek(1) == 0xBB && peek(2) == 0xBF) return 3;
+		return 0;
 	}
 
 	var tokens:Array<Token> = [];
