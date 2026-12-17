@@ -25,12 +25,11 @@ class Printer {
 
 		return buf;
 	}
-
+	
 	@:access(mini.Ini)
 	public static function print(ini:Ini) {
 		final buf = new StringBuf();
 
-		// todo: somehow
 		printSection(ini, buf);
 		for(section in ini.sections) printSection(section, buf);
 
@@ -41,7 +40,7 @@ class Printer {
 	 * Whether `val` would parser differently if printed as-is...
 	 */
 	static function needsQuotes(val:String):Bool {
-		if(val.length==0) return false;
+		if(val.length == 0) return false;
 
 		final first = val.fastCodeAt(0);
 		return first == '"'.code || first == "'".code

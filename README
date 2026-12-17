@@ -1,13 +1,13 @@
 mini
 =========
 
-A lightweight library for parsing .ini data. This library includes ways to create, parse, and edit .ini data.
+A lightweight library for parsing .ini data. This library includes ways to create, parse, and edit config data.
 
 Features
 -----------------------
+* Multiline values.
 * Comment support (semi-colon & hashtag)
-* Optional multilined comment support
-* .ini creation and editing support
+* Supports creating, parsing, and modifying .ini/.cfg files.
 
 Usage
 -----------------------

@@ -88,6 +88,9 @@ class IniTest extends Test {
 
         // redirect flag
         Assert.isTrue(ini.hasSection('StateRedirects.force'));
+
+        // common.comment("mrrow");
+        // File.saveContent('./meow.ini', ini.toString());
     }
 
     function testIntegrity() { // :DDDD
