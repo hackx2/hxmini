@@ -10,7 +10,7 @@ class Printer {
 	public static function print(ini:Ini) {
 		final buf = new StringBuf();
 
-		function __handleEntry(section:Section):Void {
+		function __handleEntires(section:Section):Void {
 			final sectionName = section.name;
 			if(sectionName != null) buf.add('\n[${sectionName}]');
 
@@ -29,8 +29,8 @@ class Printer {
 		}
 
 		// todo: somehow
-		__handleEntry(ini);
-		for(section in ini.sections) __handleEntry(section);
+		__handleEntires(ini);
+		for(section in ini.sections) __handleEntires(section);
 
 		return buf.toString().ltrim();
 	}
