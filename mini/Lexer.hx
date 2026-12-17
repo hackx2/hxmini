@@ -92,13 +92,9 @@ class Lexer {
 		tokens.push(SectionName(name));
 		tokens.push(SectionEnd);
 
-		if(isCommentPrefix(peek())) {
-			tokens.push(readComment(true));
-		}
-
 		skipSpaces();
 		if (!isEol()) {
-			if (isCommentPrefix(peek())) {
+			if (isInlineComment()) {
 				tokens.push(readComment(true));
 			} else if (isStrict) {
 				throw new Error(ECustom('Unexpected text after section header at line $line'));
@@ -174,7 +170,7 @@ class Lexer {
 					tokens.push(Value(s));
 					return;
 				}
-				if (isCommentPrefix(peek())) {
+				if (isInlineComment()) {
 					tokens.push(Value(s));
 					tokens.push(readComment(true));
 					return;
@@ -261,12 +257,13 @@ class Lexer {
 		return buf.toString();
 	}
 
+	inline function next():Int return pos < __data.length ? __data.fastCodeAt(pos++) : -1;
 	inline function peek(?offset:Int = 0):Int {
 		final pos = pos + (offset??0);
 		return pos < __data.length ? __data.fastCodeAt(pos) : -1;
 	}
-	inline function next():Int return pos < __data.length ? __data.fastCodeAt(pos++) : -1;
-
+	
+	inline function isInlineComment() return flags.contains(INLINE_COMMENTS) && isCommentPrefix(peek());
 	inline function isSpace(c:Int):Bool return c == " ".code || c == "\t".code;
 	inline function isCommentPrefix(c:Int):Bool return (flags.contains(SEMICOLON_COMMENTS) && c == ';'.code) || (flags.contains(HASHTAG_COMMENTS) && c == "#".code);
 	inline function skipSpaces() while (isSpace(peek())) pos++;
