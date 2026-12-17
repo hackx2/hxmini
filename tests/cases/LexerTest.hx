@@ -18,9 +18,9 @@ class LexerTest extends Test {
 			SectionEnd,
 			Comment(" sure", HASHTAG, true),
 			Newline,
-			Identifier("yo"),
+			Key("yo"),
 			Delimiter(EQUALS),
-			Identifier("y"),
+			Key("y"),
 			Newline
 		];
 		Assert.same(tokens,e);

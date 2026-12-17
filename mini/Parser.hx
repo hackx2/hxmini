@@ -11,7 +11,9 @@ import mini.Ini;
 using StringTools;
 
 enum Entry {
+	// key-value pair (e.g. key(=/:)value)
 	Pair(key:String, val:String, ?delimiter:DelimiterType);
+	// (;/#) comment!!!
 	Comment(text:String, variant:CommentVariant, isInline:Bool);
 }
 
@@ -33,7 +35,7 @@ class Parser {
 				case SectionStart:
 					current = parseSection();
 					doc.sections.push(current);
-				case Identifier(_):
+				case Key(_):
 					current.entries.push(parseKeyValue());
 				case Comment(text, variant, isInline):
 					next();
@@ -51,7 +53,7 @@ class Parser {
 		expect(SectionStart);
 
 		final name = switch next() {
-			case SectionName(name) | Identifier(name): name;
+			case SectionName(name) | Key(name): name;
 			default: throw new Error(ECustom('Expected section name at line $line'));
 		}
 
@@ -61,7 +63,7 @@ class Parser {
 
 	function parseKeyValue():Entry {
 		final key = switch next() {
-			case Identifier(s): s;
+			case Key(s): s;
 			default: throw new Error(ECustom('Expected key at line $line'));
 		}
 
@@ -74,7 +76,7 @@ class Parser {
 		}
 
 		final value = switch next() {
-			case StringLit(s) | Identifier(s): s;
+			case Value(s) | Key(s): s;
 			default: throw new Error(ECustom('Expected value after key $key at line $line'));
 		}
 

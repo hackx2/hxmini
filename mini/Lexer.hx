@@ -16,12 +16,13 @@ enum abstract DelimiterType(String) to String from String {
 
 enum Token {
 	SectionStart; // [
-	SectionEnd; // ]
-	Identifier(s:String); // ... =
-	StringLit(s:String); // = ...
 	SectionName(name:String); // [ ... ]
-	// TODO: create some kind of delimiter type enum abstract
+	SectionEnd; // ]
+
+	Key(s:String); // ... =
 	Delimiter(type:DelimiterType); // =
+	Value(s:String); // = ...
+	
 	Newline; // \n
 	Comment(comment:String, variant:CommentVariant, isInline:Bool);
 	Eof;
@@ -224,7 +225,7 @@ class Lexer {
 			return;
 		}
 
-		tokens.push(Identifier(key));
+		tokens.push(Key(key));
 		tokens.push(Delimiter(delimiterType));
 
 		pos = eq + 1;
@@ -248,11 +249,11 @@ class Lexer {
 			if (s != null) {
 				skipSpaces();
 				if (isEol()) {
-					tokens.push(StringLit(s));
+					tokens.push(Value(s));
 					return;
 				}
 				if (isCommentPrefix(peek())) {
-					tokens.push(StringLit(s));
+					tokens.push(Value(s));
 					tokens.push(readComment(true));
 					return;
 				}
@@ -270,7 +271,7 @@ class Lexer {
 		if (flags.contains(INLINE_COMMENTS)) {
 			final split:Int = findInlineComment(raw);
 			if (split != -1) {
-				tokens.push(Identifier(raw.substring(0, split).rtrim()));
+				tokens.push(Key(raw.substring(0, split).rtrim()));
 				// back to the comment prefix
 				pos = valueStart+split;
 				tokens.push(readComment(true));
@@ -278,7 +279,7 @@ class Lexer {
 			}
 		}
 
-		tokens.push(Identifier(raw.trim()));
+		tokens.push(Key(raw.trim()));
 	}
 
 	/** index of comment prefix within the given str **/
