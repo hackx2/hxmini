@@ -14,13 +14,13 @@ class Section {
 
 	public function new(?name:String) this.name = name;
 
-	public function set(key:String, value:IniValue, ?delimiter:DelimiterType = EQUALS) {
+	public function set(key:String, value:IniValue, ?delimiter:DelimiterType) {
 		// change an already existing pair
 		var i = entries.length - 1;
 		while (i >= 0) {
 			switch entries[i] {
-				case Pair(k, _, _) if (k == key):
-					entries[i] = Pair(key, value, delimiter);
+				case Pair(k, _, existingDelimiter) if (k == key):
+					entries[i] = Pair(key, value, delimiter ?? existingDelimiter);
 					return this;
 				default:
 			}
@@ -28,7 +28,7 @@ class Section {
 		}
 
 		// push a new pair if one doesn't already exist
-		entries.push(Pair(key, value, delimiter));
+		entries.push(Pair(key, value, delimiter ?? EQUALS));
 
 		return this;
 	}
@@ -44,6 +44,10 @@ class Section {
 		}
 		return null;
 	}
+
+	// Do i add a `default` parameter to these?
+	// I would be used as a kind of "fallback" whenever
+	// the switch lands on the `default` case.
 
 	// TODO: let you change the truthy/falsy cases... 
 	public function getBoolean(key:String):Null<Bool> {
