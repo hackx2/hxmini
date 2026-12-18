@@ -10,8 +10,8 @@ class LexerTest extends Test {
         [hi] # sure
         yo=y
         ";
-		final e = Lexer.tokenize(sure);
-		final tokens:Array<Token> = [
+		final e = Lexer.tokenize(sure).map(t -> t.token);
+		final tokens:Array<TokenType> = [
 			Newline,
 			SectionStart,
 			SectionName("hi"),

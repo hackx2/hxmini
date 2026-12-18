@@ -5,7 +5,14 @@ import mini.Section;
 using StringTools;
 
 @:nullSafety(Strict)
-class Printer {
+class Printer {	
+	@:access(mini.Ini)
+	public static function print(ini:Ini) {
+		final buf = printSection(ini);
+		for(section in ini.sections) printSection(section, buf);
+		return buf.toString().ltrim();
+	}
+
 	static function printSection(section:Section, ?buf:StringBuf):StringBuf {
 		buf ??= new StringBuf();
 
@@ -24,13 +31,6 @@ class Printer {
 		}
 
 		return buf;
-	}
-	
-	@:access(mini.Ini)
-	public static function print(ini:Ini) {
-		final buf = printSection(ini);
-		for(section in ini.sections) printSection(section, buf);
-		return buf.toString().ltrim();
 	}
 
 	/**

@@ -1,5 +1,6 @@
 package mini;
 
+import mini.Lexer.TokenType;
 import mini.Lexer.DelimiterType;
 import mini.Lexer.CommentVariant;
 import mini.utils.ConfigFlags;
@@ -21,7 +22,11 @@ enum Entry {
 class Parser {
 	public var tokens:Array<Token>;
 	public var pos:Int = 0;
-	public var line:Int = 1;
+	
+	public var line(get, never):Int;
+	@:noCompletion inline function get_line():Int {
+		return (pos > 0 && pos <= tokens.length) ? tokens[pos - 1].line : 1;
+	}
 
 	public var flags:ConfigFlags;
 
@@ -35,8 +40,8 @@ class Parser {
 		final doc = new Ini();
 		var current:Section = doc;
 
-		while (peek() != Eof) {
-			switch peek() {
+		while (peek().token != Eof) {
+			switch peek().token {
 				case SectionStart:
 					current = parseSection();
 					doc.sections.push(current);
@@ -47,7 +52,7 @@ class Parser {
 					current.entries.push(Comment(text, variant, isInline));
 				case Newline: next();
 				case Eof: break;
-				default: throw new Error(ECustom("Unexpected token at line " + line + ": " + Std.string(peek())));
+				default: throw new Error(ECustom("Unexpected token at line " + peek().line + ": " + Std.string(peek().token)));
 			}
 		}
 
@@ -57,7 +62,7 @@ class Parser {
 	function parseSection():Section {
 		expect(SectionStart);
 
-		final name = switch next() {
+		final name = switch next().token {
 			case SectionName(name) | Key(name): name;
 			default: throw new Error(ECustom('Expected section name at line $line'));
 		}
@@ -67,7 +72,7 @@ class Parser {
 	}
 
 	function parseKeyValue():Entry {
-		final key = switch next() {
+		final key = switch next().token {
 			case Key(s): s;
 			default: throw new Error(ECustom('Expected key at line $line'));
 		}
@@ -75,12 +80,12 @@ class Parser {
 		// `EQUALS` is just a placeholder... `expects` compares index rather than comparing directly
 		expect(Delimiter(EQUALS));
 
-		final delimiter:DelimiterType = switch peek(-1) {
+		final delimiter:DelimiterType = switch peek(-1).token {
 			case Delimiter(type): type;
 			default: throw new Error(ECustom('unreachable'));
 		}
 
-		final value = switch next() {
+		final value = switch next().token {
 			case Value(s) | Key(s): s;
 			default: throw new Error(ECustom('Expected value after key $key at line $line'));
 		}
@@ -93,21 +98,20 @@ class Parser {
 	inline function peek(?offset:Int = 0):Token { // -w-
 		offset ??= 0;
 		final position:Int = pos + offset;
-		return position < tokens.length ? tokens[position] : Eof;
+		if(position >= 0 && position < tokens.length) return tokens[position];
+		return new Token(Eof, tokens.length > 0 ? tokens[tokens.length - 1].line : 1);
 	}
 
 	inline function next():Token {
 		if (pos >= tokens.length) throw new Error(ECustom("Unexpected end of input at line " + line));
-		final token:Token = tokens[pos++];
-		if (token == Newline) line++;
-		return token;
+		return tokens[pos++];
 	}
 
-	inline function expect(expected:Token):Void {
+	inline function expect(expected:TokenType):Void {
 		final token:Token = next();
-		if (Type.enumIndex(token) != Type.enumIndex(expected)) { // mrrp~
+		if (Type.enumIndex(token.token) != Type.enumIndex(expected)) { // mrrp~
 			final expected = Type.enumConstructor(expected);
-			throw new Error(ECustom('Expected $expected but got ${Std.string(token)} at line $line'));
+			throw new Error(ECustom('Expected $expected but got ${token.token} at line $line'));
 		}
 	}
 

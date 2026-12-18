@@ -37,7 +37,7 @@ class Lexer {
 				pointer = 0;
 			}
 
-			if (pos >= __data.length) return Eof;
+			if (pos >= __data.length) return new Token(Eof, line);
 			doLine();
 		}
 		return tokens[pointer++];
@@ -54,7 +54,7 @@ class Lexer {
 		final c:Int = peek();
 
 		if (isCommentPrefix(c)) {
-			tokens.push(readComment());
+			emit(readComment());
 			consumeEol();
 			return;
 		}
@@ -76,22 +76,22 @@ class Lexer {
 		final eol:Int = findEol(start);
 		final close:Int = __data.indexOf("]", start + 1);
 
-		tokens.push(SectionStart);
+		emit(SectionStart);
 		if(close != -1 && close < eol) {
-			tokens.push(SectionName(__data.substring(start + 1, close).trim()));
-			tokens.push(SectionEnd);
+			emit(SectionName(__data.substring(start + 1, close).trim()));
+			emit(SectionEnd);
 			pos = close + 1;
 		} else {
 			// if theres no `[`, we just emit what is there.
 			// malformation detection is the parsers job.
-			tokens.push(SectionName(__data.substring(start + 1, eol).trim()));
+			emit(SectionName(__data.substring(start + 1, eol).trim()));
 			pos = eol;
 		}
 
 		skipSpaces();
 
 		if(!isEol()) {
-			if(isInlineComment()) tokens.push(readComment(true));
+			if(isInlineComment()) emit(readComment(true));
 			else {
 				doKeyValue();
 				return true;
@@ -137,8 +137,8 @@ class Lexer {
 			return;
 		}
 
-		tokens.push(Key(key));
-		tokens.push(Delimiter(delimiterType));
+		emit(Key(key));
+		emit(Delimiter(delimiterType));
 
 		pos = eq + 1;
 		doValue();
@@ -161,12 +161,12 @@ class Lexer {
 			if (s != null) {
 				skipSpaces();
 				if (isEol()) {
-					tokens.push(Value(s));
+					emit(Value(s), valueLine);
 					return;
 				}
 				if (isInlineComment()) {
-					tokens.push(Value(s));
-					tokens.push(readComment(true));
+					emit(Value(s), valueLine);
+					emit(readComment(true));
 					return;
 				}
 				if (isStrict) throw new Error(ECustom('Unexpected text after quoted value at line $line'));
@@ -183,15 +183,15 @@ class Lexer {
 		if (flags.contains(INLINE_COMMENTS)) {
 			final split:Int = findInlineComment(raw);
 			if (split != -1) {
-				tokens.push(Key(raw.substring(0, split).rtrim()));
+				emit(Key(raw.substring(0, split).rtrim()));
 				// back to the comment prefix
 				pos = valueStart+split;
-				tokens.push(readComment(true));
+				emit(readComment(true));
 				return;
 			}
 		}
 
-		tokens.push(Key(raw.trim()));
+		emit(Key(raw.trim()));
 	}
 
 	/** index of comment prefix within the given str **/
@@ -251,6 +251,10 @@ class Lexer {
 		return buf.toString();
 	}
 
+	inline function emit(t:TokenType, ?line:Int) {
+		tokens.push(new Token(t, line ?? this.line));
+	}
+
 	inline function next():Int return pos < __data.length ? __data.fastCodeAt(pos++) : -1;
 	inline function peek(?offset:Int = 0):Int {
 		final pos = pos + (offset??0);
@@ -282,8 +286,8 @@ class Lexer {
 		if (peek() == "\r".code && peek(1) == "\n".code) pos++;
 		if (peek() == "\n".code) {
 			pos++;
+			emit(Newline);
 			line++;
-			tokens.push(Newline);
 		}
 	}
 
@@ -295,7 +299,7 @@ class Lexer {
 		final tokens:Array<Token> = new Array<Token>();
 
 		var token;
-		while ((token = lexer.nextToken()) != Eof) {
+		while ((token = lexer.nextToken()).token != Eof) {
 			tokens.push(token);
 		}
 
@@ -315,7 +319,19 @@ enum abstract DelimiterType(String) to String from String {
 	final COLON = ":";
 }
 
-enum Token {
+final class Token {
+	public final token:TokenType;
+	public final line:Int;
+
+	public inline function new(token:TokenType, line:Int) {
+		this.token = token;
+		this.line = line;
+	}
+
+	public function toString():String return '$token (line $line)';
+}
+
+enum TokenType {
 	SectionStart; // [
 	SectionName(name:String); // [ ... ]
 	SectionEnd; // ]
