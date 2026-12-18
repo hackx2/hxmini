@@ -28,6 +28,7 @@ class Printer {
 			} else {
 				buf.add('\n$variant$text');
 			}
+			case Newline: buf.add('\n');
 		}
 
 		return buf;

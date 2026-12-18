@@ -39,7 +39,7 @@ class Ini extends Section {
 
 	// Parsing and printing...
 
-	public function toString():String return Printer.print(this);
+	override public function toString():String return Printer.print(this);
 
 	public static function parse(text:String, ?flags:ConfigFlags) {
 		return Parser.parse(text, flags);
