@@ -73,15 +73,19 @@ class Parser {
 			default: throw new Error(ECustom('Expected section name at line $line'));
 		}
 
-		expect(SectionEnd);
+		//expect(SectionEnd);
+		switch peek().token {
+			case SectionEnd: next();
+			default: if(flags.contains(STRICT)) throw new Error(ECustom('Unclosed section header at line $line'));
+		}
 
 		// non strict mode allows you to define pairs (key=val)
 		// on the same line as the header.
 		if(flags.contains(STRICT)) switch peek().token {
 			case Newline | Eof | Comment(_, _, true):
 			default:
-				// pairs shouldn't be defined on the same line as header (inline comments are fine)
-				throw new Error(ECustom('Unexpected pair after section deader at line ${peek().line}'));
+				// pairs & non-inline comments shouldn't be defined on the same line as header (inline comments are fine)
+				throw new Error(ECustom('Unexpected content after section deader at line ${peek().line}'));
 		}
 
 		return new Section(name);
