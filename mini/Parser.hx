@@ -16,6 +16,7 @@ enum Entry {
 	Pair(key:String, val:String, ?delimiter:DelimiterType);
 	// (;/#) comment!!!
 	Comment(text:String, variant:CommentVariant, isInline:Bool);
+	Newline;
 }
 
 @:nullSafety(Strict)

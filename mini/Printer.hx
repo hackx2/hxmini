@@ -13,7 +13,7 @@ class Printer {
 		return buf.toString().ltrim();
 	}
 
-	static function printSection(section:Section, ?buf:StringBuf):StringBuf {
+	public static function printSection(section:Section, ?buf:StringBuf):StringBuf {
 		buf ??= new StringBuf();
 
 		final name = section.name;

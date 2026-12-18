@@ -20,7 +20,7 @@ class Ini extends Section {
 	}
 
 	/** Add a section with the `name` **/
-	public function addSection(name:String):Section {
+	public function addSection(name:String):Section { // ? optional inline comment?
 		final s = new Section(name);
 		sections.push(s);
 		return s;

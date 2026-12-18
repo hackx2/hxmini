@@ -96,6 +96,10 @@ class Section {
 		return comment;
 	}
 
+	public function newline():Void {
+		entries.push(Newline);
+	}
+
 	public function remove(key:String):Bool {
 		var removed = false;
 
@@ -119,6 +123,8 @@ class Section {
 		__removeAt(i);
 		return true;
 	}
+
+	public function toString() return Printer.printSection(this).toString();
 
 	// deletes the entry at `i`, and if the entry is a key-value pair,
 	// remove any inline comments attached to it.
