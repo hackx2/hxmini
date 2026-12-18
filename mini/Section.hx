@@ -90,7 +90,7 @@ class Section {
 		return false;
 	}
 
-	public function comment(text:String, variant:CommentVariant = SEMICOLON, ?isInline:Bool):Entry {
+	public function comment(text:String, variant:CommentVariant = HASHTAG, ?isInline:Bool):Entry {
 		final comment = Comment(text, variant, isInline ?? false);
 		entries.push(comment);
 		return comment;

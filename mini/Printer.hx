@@ -7,13 +7,13 @@ using StringTools;
 @:nullSafety(Strict)
 class Printer {	
 	@:access(mini.Ini)
-	public static function print(ini:Ini) {
-		final buf = printSection(ini);
-		for(section in ini.sections) printSection(section, buf);
+	public static function print(ini:Ini, quoteStrings:Bool = false) {
+		final buf = printSection(ini, null, quoteStrings);
+		for(section in ini.sections) printSection(section, buf, quoteStrings);
 		return buf.toString().ltrim();
 	}
 
-	public static function printSection(section:Section, ?buf:StringBuf):StringBuf {
+	public static function printSection(section:Section, ?buf:StringBuf, quoteStrings:Bool = false):StringBuf {
 		buf ??= new StringBuf();
 
 		final name = section.name;
@@ -22,7 +22,8 @@ class Printer {
 		for(entry in section.entries) switch entry {
 			case Pair(key, val, delimiter): 
 				final d = delimiter ?? EQUALS;
-				buf.add('\n$key$d${needsQuotes(val) ? quoteValue(val) : val}');
+				final doQuote:Bool = needsQuotes(val) || (quoteStrings && isString(val));
+				buf.add('\n$key$d${doQuote ? quoteValue(val) : val}');
 			case Comment(text, variant, isInline): if (isInline) {
 				buf.add(' $variant$text');
 			} else {
@@ -32,6 +33,11 @@ class Printer {
 		}
 
 		return buf;
+	}
+
+	static function isString(val:String):Bool {
+		final float = Std.parseFloat(val);
+		return Math.isNaN(float) || Std.string(float) != val;
 	}
 
 	/**
