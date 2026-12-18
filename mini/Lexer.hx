@@ -59,7 +59,8 @@ class Lexer {
 			return;
 		}
 
-		if (c == '['.code && doSectionHeader()) {
+		if (c == '['.code) {
+			doSectionHeader();
 			return;
 		}
 
@@ -71,7 +72,7 @@ class Lexer {
 		return Comment(advanceToEol().rtrim(), variant, isInline);
 	}
 
-	function doSectionHeader():Bool {
+	function doSectionHeader():Void {
 		final start:Int = pos;
 		final eol:Int = findEol(start);
 		final close:Int = __data.indexOf("]", start + 1);
@@ -90,16 +91,10 @@ class Lexer {
 
 		skipSpaces();
 
-		if(!isEol()) {
-			if(isInlineComment()) emit(readComment(true));
-			else {
-				doKeyValue();
-				return true;
-			}
-		}
+		if(isInlineComment()) emit(readComment(true));
+		else if(!isEol()) return;
 		
 		consumeEol();
-		return true;
 	}
 
 	function findDelimiter(from, eol:Int):Int {

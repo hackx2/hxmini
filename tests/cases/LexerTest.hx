@@ -36,4 +36,16 @@ class LexerTest extends Test {
 			Key("e"), Delimiter(EQUALS), Value("",false), Newline
 		], tokens);
 	}
+
+	// should parse correctly. lexer shouldn't complain about syntax
+	function testPairAfterHeader() {
+        final tokens = Lexer.tokenize("[_] meow=yes\n");
+        Assert.same([
+            SectionStart, SectionName("_"), SectionEnd,
+            Key("meow"), Delimiter(EQUALS), Value("yes", false), Newline
+        ], tokens.map(t -> t.token));
+
+        // ensure lines are being tracked correctly...
+        Assert.same([1,1,1,1,1,1,1], tokens.map(t -> t.line));
+    }
 }

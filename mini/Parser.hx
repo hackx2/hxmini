@@ -74,6 +74,16 @@ class Parser {
 		}
 
 		expect(SectionEnd);
+
+		// non strict mode allows you to define pairs (key=val)
+		// on the same line as the header.
+		if(flags.contains(STRICT)) switch peek().token {
+			case Newline | Eof | Comment(_, _, true):
+			default:
+				// pairs shouldn't be defined on the same line as header (inline comments are fine)
+				throw new Error(ECustom('Unexpected pair after section deader at line ${peek().line}'));
+		}
+
 		return new Section(name);
 	}
 
