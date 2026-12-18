@@ -10,9 +10,9 @@ class Lexer {
 	public var flags:ConfigFlags;
 	var __data:String;
 
-	public function new(__data:String, flags:ConfigFlags = NONE) {
+	public function new(__data:String, flags:Null<ConfigFlags>) {
 		this.__data = __data;
-		this.flags = flags;
+		this.flags = (flags ?? ConfigFlags.DEFAULT);
 		pos = _stripBOM();
 	}
 
