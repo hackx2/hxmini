@@ -140,8 +140,6 @@ class Lexer {
 		final valueLine:Int = line;
 		final c:Int = peek();
 
-		final isStrict = flags.contains(STRICT);
-
 		if (c == '"'.code || c == "'".code) {
 			next();
 			final s:Null<String> = readString(c);
@@ -149,17 +147,14 @@ class Lexer {
 			if (s != null) {
 				skipSpaces();
 				if (isEol()) {
-					emit(Value(s), valueLine);
+					emit(Value(s, true), valueLine);
 					return;
 				}
 				if (isInlineComment()) {
-					emit(Value(s), valueLine);
+					emit(Value(s, true), valueLine);
 					emit(readComment(true));
 					return;
 				}
-				if (isStrict) throw new Error(ECustom('Unexpected text after quoted value at line $line'));
-			} else if (isStrict) {
-				throw new Error(ECustom('unclosed string starting at line $valueLine'));
 			}
 
 			pos = valueStart;
@@ -171,7 +166,7 @@ class Lexer {
 		if (flags.contains(INLINE_COMMENTS)) {
 			final split:Int = findInlineComment(raw);
 			if (split != -1) {
-				emit(Value(raw.substring(0, split).rtrim()));
+				emit(Value(raw.substring(0, split).rtrim(), false));
 				// back to the comment prefix
 				pos = valueStart+split;
 				emit(readComment(true));
@@ -179,7 +174,7 @@ class Lexer {
 			}
 		}
 
-		emit(Value(raw.trim()));
+		emit(Value(raw.trim(), false));
 	}
 
 	/** index of comment prefix within the given str **/
@@ -326,7 +321,7 @@ enum TokenType {
 
 	Key(s:String); // ... =
 	Delimiter(type:DelimiterType); // =
-	Value(s:String); // = ...
+	Value(s:String, quoted:Bool); // = ...
 
 	Newline; // \n
 	Comment(comment:String, variant:CommentVariant, isInline:Bool);

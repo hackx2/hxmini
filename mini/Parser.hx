@@ -89,6 +89,7 @@ class Parser {
 				type;
 			default: 
 				if(flags.contains(STRICT)) {
+					// ? allow custom delimiters?
 					final expected = flags.contains(COLON_DELIMITERS) ? "'=' or ':'" : "'='";
 					throw new Error(ECustom('Expected $expected at line $line'));
 				}
@@ -97,11 +98,21 @@ class Parser {
 		}
 
 		final value = switch next().token {
-			case Value(s): s;
+			case Value(s, quoted):
+				//quoted ??= false;
+				if(!quoted && flags.contains(STRICT) && startsWithQuote(s)) {
+					throw new Error(ECustom('Malformed quoted val at line $line'));
+				}
+				s;
 			default: throw new Error(ECustom('Expected value after key $key at line $line'));
 		}
 
 		return Pair(key, value, delimiter ?? EQUALS);
+	}
+	
+	// as the name suggests, this method checks on whether `s` starts with a `"` or `'`.
+	function startsWithQuote(s:String) {
+		return s.length > 0 && (s.fastCodeAt(0) == '"'.code || s.fastCodeAt(0) == "'".code);
 	}
 
 	function skipLine():Void {
