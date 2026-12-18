@@ -1,5 +1,6 @@
 package cases;
 
+import mini.utils.ConfigFlags;
 import utest.Assert;
 import mini.Lexer;
 import utest.Test;
@@ -20,9 +21,19 @@ class LexerTest extends Test {
 			Newline,
 			Key("yo"),
 			Delimiter(EQUALS),
-			Key("y"),
+			Value("y"),
 			Newline
 		];
 		Assert.same(tokens,e);
+	}
+
+	function testIntegrity() {
+		final flags = ConfigFlags.DEFAULT | COLON_DELIMITERS;
+		final tokens = Lexer.tokenize("a=b\nc:d # meow\n e=\n", flags).map(t -> t.token);
+		Assert.same([
+			Key("a"), Delimiter(EQUALS), Value("b"), Newline,
+			Key("c"), Delimiter(COLON), Value("d"), Comment(" meow", HASHTAG, true), Newline,
+			Key("e"), Delimiter(EQUALS), Value(""), Newline
+		], tokens);
 	}
 }

@@ -46,7 +46,13 @@ class Parser {
 					current = parseSection();
 					doc.sections.push(current);
 				case Key(_):
-					current.entries.push(parseKeyValue());
+					final entry = parseKeyValue();
+					if(entry != null) current.entries.push(entry);
+				case Delimiter(_):
+					if(flags.contains(STRICT)) {
+						throw new Error(ECustom('missing key at line ${peek().line}'));
+					}
+					skipLine();
 				case Comment(text, variant, isInline):
 					next();
 					current.entries.push(Comment(text, variant, isInline));
@@ -63,7 +69,7 @@ class Parser {
 		expect(SectionStart);
 
 		final name = switch next().token {
-			case SectionName(name) | Key(name): name;
+			case SectionName(name): name;
 			default: throw new Error(ECustom('Expected section name at line $line'));
 		}
 
@@ -71,26 +77,40 @@ class Parser {
 		return new Section(name);
 	}
 
-	function parseKeyValue():Entry {
+	function parseKeyValue():Null<Entry> {
 		final key = switch next().token {
 			case Key(s): s;
 			default: throw new Error(ECustom('Expected key at line $line'));
 		}
 
-		// `EQUALS` is just a placeholder... `expects` compares index rather than comparing directly
-		expect(Delimiter(EQUALS));
-
-		final delimiter:DelimiterType = switch peek(-1).token {
-			case Delimiter(type): type;
-			default: throw new Error(ECustom('unreachable'));
+		final delimiter:Null<DelimiterType> = switch peek().token {
+			case Delimiter(type):
+				next();
+				type;
+			default: 
+				if(flags.contains(STRICT)) {
+					final expected = flags.contains(COLON_DELIMITERS) ? "'=' or ':'" : "'='";
+					throw new Error(ECustom('Expected $expected at line $line'));
+				}
+				skipLine();
+				return null;
 		}
 
 		final value = switch next().token {
-			case Value(s) | Key(s): s;
+			case Value(s): s;
 			default: throw new Error(ECustom('Expected value after key $key at line $line'));
 		}
 
-		return Pair(key, value, delimiter);
+		return Pair(key, value, delimiter ?? EQUALS);
+	}
+
+	function skipLine():Void {
+		while (true){
+			switch peek().token {
+				case Newline | Eof: return;
+				default: next();
+			}
+		}
 	}
 
 	// ---

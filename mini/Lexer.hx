@@ -114,30 +114,18 @@ class Lexer {
 	function doKeyValue():Void {
 		final start:Int = pos;
 		final eol = findEol(start);
-
 		final eq = findDelimiter(start, eol);
 
-		final isStrict = flags.contains(STRICT);
-
-		if (eq == -1 || eq >= eol) {
-			final expected = flags.contains(COLON_DELIMITERS) ? "'=' or ':'" : "'='";
-			if (isStrict) throw new Error(ECustom('Expected $expected at line $line'));
-			advanceToEol();
+		if (eq == -1) {
+			emit(Key(advanceToEol().trim()));
 			consumeEol();
 			return;
 		}
 
 		final delimiterType:DelimiterType = __data.charAt(eq);
-
 		final key:String = __data.substring(start, eq).rtrim();
-		if (key.length == 0) {
-			if (isStrict) throw new Error(ECustom('Missing key at line $line'));
-			advanceToEol();
-			consumeEol();
-			return;
-		}
-
-		emit(Key(key));
+		
+		if (key.length > 0) emit(Key(key));
 		emit(Delimiter(delimiterType));
 
 		pos = eq + 1;
@@ -183,7 +171,7 @@ class Lexer {
 		if (flags.contains(INLINE_COMMENTS)) {
 			final split:Int = findInlineComment(raw);
 			if (split != -1) {
-				emit(Key(raw.substring(0, split).rtrim()));
+				emit(Value(raw.substring(0, split).rtrim()));
 				// back to the comment prefix
 				pos = valueStart+split;
 				emit(readComment(true));
@@ -191,7 +179,7 @@ class Lexer {
 			}
 		}
 
-		emit(Key(raw.trim()));
+		emit(Value(raw.trim()));
 	}
 
 	/** index of comment prefix within the given str **/
