@@ -71,6 +71,7 @@ class Section {
 		final val = get(key);
 		if(val == null) return null;
 
+		// ? should we just return NaN, if NaN?
 		final float = Std.parseFloat(val);
 		if(Math.isNaN(float)) return null;
 
