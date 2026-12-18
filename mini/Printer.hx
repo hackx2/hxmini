@@ -59,9 +59,8 @@ class Printer {
 		
 
 		// TODO: improve this somehow
-		var result = val;
-		result.replace('\\', '\\\\').replace('"', '\\"');
-		result.replace('\n', '\\n').replace('\r', '\\r').replace('\t', '\\t');
+		var result = val.replace('\\', '\\\\').replace('"', '\\"')
+		.replace('\n', '\\n').replace('\r', '\\r').replace('\t', '\\t');
 
 		return '"' + result + '"';
 	}

@@ -85,7 +85,7 @@ class Parser {
 			case Newline | Eof | Comment(_, _, true):
 			default:
 				// pairs & non-inline comments shouldn't be defined on the same line as header (inline comments are fine)
-				throw new Error(ECustom('Unexpected content after section deader at line ${peek().line}'));
+				throw new Error(ECustom('Unexpected content after section header at line ${peek().line}'));
 		}
 
 		return new Section(name);

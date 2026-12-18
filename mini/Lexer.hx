@@ -1,11 +1,9 @@
 package mini;
 
 import mini.utils.ConfigFlags;
-import mini.utils.Error;
 
 using StringTools;
 
-// TODO: move validation to the parser ^w^
 @:nullSafety(Strict)
 class Lexer {
 	/** config **/
