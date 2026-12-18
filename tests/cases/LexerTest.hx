@@ -8,9 +8,9 @@ import utest.Test;
 class LexerTest extends Test {
 	function testHeaderComment() {
 		final sure = "
-        [hi] # sure
-        yo=y
-        ";
+		[hi] # sure
+		yo=y
+		";
 		final e = Lexer.tokenize(sure).map(t -> t.token);
 		final tokens:Array<TokenType> = [
 			Newline,
@@ -39,13 +39,21 @@ class LexerTest extends Test {
 
 	// should parse correctly. lexer shouldn't complain about syntax
 	function testPairAfterHeader() {
-        final tokens = Lexer.tokenize("[_] meow=yes\n");
-        Assert.same([
-            SectionStart, SectionName("_"), SectionEnd,
-            Key("meow"), Delimiter(EQUALS), Value("yes", false), Newline
-        ], tokens.map(t -> t.token));
+		final tokens = Lexer.tokenize("[_] meow=yes\n");
+		Assert.same([
+			SectionStart, SectionName("_"), SectionEnd,
+			Key("meow"), Delimiter(EQUALS), Value("yes", false), Newline
+		], tokens.map(t -> t.token));
 
-        // ensure lines are being tracked correctly...
-        Assert.same([1,1,1,1,1,1,1], tokens.map(t -> t.line));
-    }
+		// ensure lines are being tracked correctly...
+		Assert.same([1,1,1,1,1,1,1], tokens.map(t -> t.line));
+	}
+
+	function testRegularStringSpanningMultipleLines() {
+		final tokens = Lexer.tokenize("a=\"x\nb=y\"\n", ConfigFlags.DEFAULT).map(t -> t.token);
+		Assert.same([
+			Key("a"), Delimiter(EQUALS), Value("\"x", false), Newline,
+			Key("b"), Delimiter(EQUALS), Value("y\"", false), Newline
+		], tokens);
+	}
 }

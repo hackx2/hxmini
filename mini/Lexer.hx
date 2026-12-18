@@ -219,6 +219,8 @@ class Lexer {
 				continue;
 			}
 
+			// regular strings (e.g. "...") CANNOT span multiple lines
+			if(!isMultiline && code == "\n".code) return null;
 			if (code == "\n".code) line++;
 
 			buf.addChar(code);
