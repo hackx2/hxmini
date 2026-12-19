@@ -13,11 +13,11 @@ class Lexer {
 	public function new(__data:String, flags:Null<ConfigFlags>) {
 		this.__data = __data;
 		this.flags = (flags ?? ConfigFlags.DEFAULT);
-		pos = _stripBOM();
+		pos = _BOMLength();
 	}
 
 	// https://en.wikipedia.org/wiki/Byte_order_mark
-	@:noCompletion function _stripBOM() {
+	@:noCompletion function _BOMLength():Int {
 		if(peek(0) == 0xFEFF) return 1;
 		if(peek(0) == 0xEF && peek(1) == 0xBB && peek(2) == 0xBF) return 3;
 		return 0;

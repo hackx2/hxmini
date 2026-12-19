@@ -22,7 +22,7 @@ class Printer {
 		for(entry in section.entries) switch entry {
 			case Pair(key, val, delimiter): 
 				final d = delimiter ?? EQUALS;
-				final doQuote:Bool = needsQuotes(val) || (quoteStrings && isString(val));
+				final doQuote:Bool = needsQuotes(val) || (quoteStrings && isPlainString(val));
 				buf.add('\n$key$d${doQuote ? quoteValue(val) : val}');
 			case Comment(text, variant, isInline): if (isInline) {
 				buf.add(' $variant$text');
@@ -35,7 +35,7 @@ class Printer {
 		return buf;
 	}
 
-	static function isString(val:String):Bool {
+	static function isPlainString(val:String):Bool {
 		final float = Std.parseFloat(val);
 		return Math.isNaN(float) || Std.string(float) != val;
 	}
