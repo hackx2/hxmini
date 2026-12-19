@@ -32,7 +32,7 @@ enum abstract ConfigFlags(Int) to Int from Int { // i love numbers <3
 	var COLON_DELIMITERS = 1 << 5;
 
 	/**
-	 * Stores values as written (doesn't escape anything).  ((( !!!CURRENTLY ISN'T FUNCTIONAL... PLEASE REFRAIN FROM USING!!! )))
+	 * Stores values as written (doesn't escape anything).
 	 *
 	 * e.g.:
 	 * ```ini
