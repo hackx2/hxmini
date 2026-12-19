@@ -57,7 +57,12 @@ class Parser {
 				case Comment(text, variant, isInline):
 					next();
 					current.entries.push(Comment(text, variant, isInline));
-				case Newline: next();
+				case Newline:
+					final token = tokens[pos - 1].token;
+					if (pos == 0 || Type.enumEq(token, Newline)) {
+						current.entries.push(Newline);
+					}
+					next();
 				case Eof: break;
 				default: throw new IniError("Unexpected token at line " + peek().line + ": " + Std.string(peek().token));
 			}
